@@ -628,7 +628,7 @@
       "settings": {
         "portal_id": "46588550",
         "form_guid": "6fc1645b-d17b-483e-9b99-7644fff3c0ab",
-        "submit_endpoint": "https://hocky-name-generator-git-twenty-disc-7cbe7f-fahd-khans-projects.vercel.app/api/twenty-giveaway",
+        "submit_endpoint": "https://hocky-name-generator-seven.vercel.app/api/twenty-giveaway",
         "form_name": "Titan Moments Giveaway",
         "branch_rules": "",
         "gate_field": "",
@@ -1322,7 +1322,7 @@
       "settings": {
         "portal_id": "46588550",
         "form_guid": "cb8fdecb-e75a-4011-8bf7-f4c87cd23fed",
-        "submit_endpoint": "https://hocky-name-generator-git-twenty-disc-7cbe7f-fahd-khans-projects.vercel.app/api/twenty-photo-submission",
+        "submit_endpoint": "https://hocky-name-generator-seven.vercel.app/api/twenty-photo-submission",
         "form_name": "Photo Submission",
         "branch_rules": "",
         "gate_field": "",
