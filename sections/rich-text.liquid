@@ -6,7 +6,9 @@
   }
 </style>
 
-<div class="section section--padding{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded relative{% endif %}">
+<!-- TBG Custom Code -->
+<div {% if section.id contains 'rich_text_qtEApy' %}id="tbg-team-form"{% endif %} class="section section--padding{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded relative{% endif %}">
+<!-- End TBG Custom Code -->
   <div class="page-width{% if section.settings.narrow %} page-width--narrow{% endif %} relative">
     {%- capture section_heading -%}
       {%- render 'section-heading', section: section -%}

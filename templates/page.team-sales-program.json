@@ -85,7 +85,7 @@
           "type": "button",
           "settings": {
             "button_label": "CONTACT TEAM SALES",
-            "button_link": "https://www.titanbattlegear.com/pages/team-sales-program#shopify-section-template--21717622882482__rich_text_qtEApy",
+            "button_link": "https://www.titanbattlegear.com/pages/team-sales-program#tbg-team-form",
             "button_style": "primary",
             "button_size": "sm",
             "button_external": false,
@@ -194,6 +194,7 @@
         "text_BazCdp",
         "button_LXCF7Y"
       ],
+      "disabled": true,
       "name": "TEAM DISCOUNT",
       "settings": {
         "image": "shopify://shop_images/discount_team_web_3c331140-a2fd-4c2a-9e8a-d49dc52f64ac.png",
@@ -1115,6 +1116,12 @@
     "rich_text_qtEApy": {
       "type": "rich-text",
       "blocks": {
+        "liquid_zwdpBq": {
+          "type": "liquid",
+          "settings": {
+            "liquid": "<!-- TBG Custom Code --><div style=\"max-width: 0px; max-height: 0px; overflow: hidden;\"></div><!-- End TBG Custom Code -->"
+          }
+        },
         "heading_wHxYiJ": {
           "type": "heading",
           "settings": {
@@ -1128,6 +1135,7 @@
         }
       },
       "block_order": [
+        "liquid_zwdpBq",
         "heading_wHxYiJ"
       ],
       "name": "t:sections.rich-text.name",

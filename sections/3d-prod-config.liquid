@@ -9,7 +9,16 @@
     scroll-behavior: smooth;
   }
 
-  #3d-prod-configurator-section {
+  /* TBG custom code: keep anchored sections clear of the sticky header.
+     ID starts with a digit, so use attribute selector (#3d... is invalid CSS and drops the whole rule) */
+  #tbg-team-form,
+  [id="3d-prod-configurator-section"],
+  .shopify-section {
+    scroll-margin-top: 100px;
+  }
+
+  /* TBG custom code */
+  [id="3d-prod-configurator-section"] {
     position: relative;
     min-height: 400px;
   }
@@ -78,6 +87,7 @@
 
 <script>
   // TBG Custom Code
+  (function () {
   const iframe = document.getElementById('productConfigurator');
   const loader = document.getElementById('tbgLoader');
 
@@ -103,17 +113,82 @@
     window.history.replaceState(null, '', pageUrl.toString());
   }
 
-  function scrollToHashAnchor() {
+  function getHashAnchorElement() {
     const hashValue = window.location.hash || '';
-    if (!hashValue) return;
+    if (!hashValue) return null;
 
-    const anchorId = hashValue.slice(1).split('?')[0];
-    if (!anchorId) return;
+    const anchorId = decodeURIComponent(hashValue.slice(1).split('?')[0]);
+    if (!anchorId) return null;
 
-    const anchorElement = document.getElementById(anchorId);
-    if (!anchorElement) return;
+    return document.getElementById(anchorId);
+  }
 
-    anchorElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function scrollToHashAnchor(smooth) {
+    const anchorElement = getHashAnchorElement();
+    if (!anchorElement) return false;
+
+    anchorElement.scrollIntoView({
+      behavior: smooth ? 'smooth' : 'instant',
+      block: 'start'
+    });
+    return true;
+  }
+
+  // The target section (e.g. #tbg-team-form) sits BELOW this section, so it
+  // doesn't exist yet when this script runs. Images, carousels, the 3D iframe
+  // and the HubSpot form also keep changing the page height after load.
+  // So: wait for the page, jump to the anchor, and keep it pinned while the
+  // layout settles. Stop as soon as the visitor scrolls on their own.
+  function keepHashAnchorInView() {
+    if (!window.location.hash) return;
+
+    const settleTimeMs = 15000;
+    let stopped = false;
+    let resizeObserver = null;
+    let rafId = null;
+
+    function stop() {
+      if (stopped) return;
+      stopped = true;
+      if (resizeObserver) resizeObserver.disconnect();
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (evt) {
+        window.removeEventListener(evt, stop, true);
+      });
+    }
+
+    function realign() {
+      if (stopped) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(function () {
+        scrollToHashAnchor(false);
+      });
+    }
+
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (evt) {
+      window.addEventListener(evt, stop, { capture: true, passive: true });
+    });
+
+    function start() {
+      if (!getHashAnchorElement()) return stop();
+      scrollToHashAnchor(false);
+
+      if ('ResizeObserver' in window) {
+        resizeObserver = new ResizeObserver(realign);
+        resizeObserver.observe(document.body);
+      }
+
+      window.addEventListener('load', realign, { once: true });
+      window.setTimeout(stop, settleTimeMs);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start, { once: true });
+    } else {
+      start();
+    }
+
+    // Let the iframe-resize handler re-pin the anchor while settling
+    window.__tbgRealignHashAnchor = realign;
   }
 
   function buildConfiguratorUrl() {
@@ -158,10 +233,7 @@
     const sectionEl = document.getElementById('3d-prod-configurator-section');
     const hashTarget = (window.location.hash || '').split('?')[0];
 
-    if (
-      hashTarget === '#3d-prod-configurator-section'
-      || hashTarget === '#shopify-section-{{ section.id }}'
-    ) {
+    if (hashTarget) {
       renderConfiguratorIframe();
       return;
     }
@@ -214,7 +286,7 @@
 
   normalizeLegacyHashQueryUrl();
   waitForTopParamsAndScheduleLoad();
-  scrollToHashAnchor();
+  keepHashAnchorInView();
 
   if (iframe && loader) {
     iframe.addEventListener('load', function () {
@@ -226,8 +298,12 @@
   window.addEventListener('message', function (event) {
     if (event.data && event.data.frameHeight && iframe) {
       iframe.style.height = event.data.frameHeight + 'px';
+      if (typeof window.__tbgRealignHashAnchor === 'function') {
+        window.__tbgRealignHashAnchor();
+      }
     }
   });
+  })();
   // End TBG Custom Code
 </script>
 
