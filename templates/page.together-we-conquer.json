@@ -21,8 +21,7 @@
         "padding_bottom": 120,
         "divider": false,
         "narrow": true,
-        "rounded": false,
-        "background_color": ""
+        "rounded": false
       }
     },
     "image_with_text_overlay_hEnBk9": {
@@ -231,7 +230,6 @@
       "block_order": [
         "heading_wEAdWf"
       ],
-      "disabled": true,
       "settings": {
         "text_alignment": "center",
         "text_alignment_mobile": "center",
@@ -265,7 +263,6 @@
     },
     "custom_liquid_AQjqP6": {
       "type": "custom-liquid",
-      "disabled": true,
       "settings": {
         "liquid": "<script charset=\"utf-8\" type=\"text/javascript\" src=\"//js.hsforms.net/forms/embed/v2.js\"></script>\n<script>\n  hbspt.forms.create({\n    portalId: \"46588550\",\n    formId: \"6fc1645b-d17b-483e-9b99-7644fff3c0ab\",\n    region: \"na1\"\n  });\n</script>",
         "color_text": "",
@@ -283,6 +280,7 @@
     },
     "hubspot_intake_form_fhiM6k": {
       "type": "hubspot-intake-form",
+      "disabled": true,
       "blocks": {
         "step_UfptMc": {
           "type": "step",
@@ -781,7 +779,7 @@
         "heading_alignment": "text-left md:items-end md:flex-row",
         "heading_tag": "h2",
         "subheading": "",
-        "description": "<p>We want to celebrate your team's victories and memorable moments! Share your photos, videos & stories with us for a chance to be featured on our website and/or social media. Use the form below to share you moment. Not all submissions will be featured, but every story inspires us.<br/><strong><br/>Social Media:<br/></strong>TAG us or share your \"Together We Conquer\" moments on social media with the hashtags <a href=\"https://www.instagram.com/explore/search/keyword/?q=%23togetherweconquer\"><strong>#TogetherWeConquer</strong></a> and <a href=\"https://www.instagram.com/explore/search/keyword/?q=%23titanbattlegear\"><strong>#TitanBattleGear</strong></a>. You can also tag us at <a href=\"https://www.instagram.com/titan_battlegear/\"><strong>@titanbattleGear</strong></a> on Instagram and TikTok.&nbsp;Alternatively, you can email your photos and stories to <a href=\"mailto:info@titanbattlegear.com\" title=\"mailto:info@titanbattlegear.com\"><strong>info@titanbattlegear.com.</strong></a></p>",
+        "description": "<p>We want to celebrate your team's victories and memorable moments! Share your photos, videos & stories with us for a chance to be featured on our website and/or social media. Use the form below to share you moment. Not all submissions will be featured, but every story inspires us.<br/><strong><br/>Social Media:<br/></strong>TAG us or share your \"Together We Conquer\" moments on social media with the hashtags <a href=\"https://www.instagram.com/explore/search/keyword/?q=%23togetherweconquer\"><strong>#TogetherWeConquer</strong></a> and <a href=\"https://www.instagram.com/explore/search/keyword/?q=%23titanbattlegear\"><strong>#TitanBattleGear</strong></a>. You can also tag us at <a href=\"https://www.instagram.com/titan_battlegear/\"><strong>@titanbattleGear</strong></a> on Instagram and TikTok. Alternatively, you can email your photos and stories to <a href=\"mailto:info@titanbattlegear.com\" title=\"mailto:info@titanbattlegear.com\"><strong>info@titanbattlegear.com.</strong></a></p>",
         "button_label": "",
         "button_link": "",
         "button_external": false,
@@ -798,7 +796,7 @@
         "color_button_background": "",
         "color_button_gradient": "",
         "padding_top": 24,
-        "padding_bottom": 28,
+        "padding_bottom": 0,
         "divider": false,
         "full_width": false,
         "rounded": true,
@@ -900,7 +898,6 @@
       "block_order": [
         "heading_AGzjwC"
       ],
-      "disabled": true,
       "settings": {
         "text_alignment": "center",
         "text_alignment_mobile": "center",
@@ -934,7 +931,6 @@
     },
     "custom_liquid_k9PKhQ": {
       "type": "custom-liquid",
-      "disabled": true,
       "settings": {
         "liquid": "<script charset=\"utf-8\" type=\"text/javascript\" src=\"//js.hsforms.net/forms/embed/v2.js\"></script>\n<script>\n  hbspt.forms.create({\n    portalId: \"46588550\",\n    formId: \"cb8fdecb-e75a-4011-8bf7-f4c87cd23fed\"\n  });\n</script>",
         "color_text": "",
@@ -952,6 +948,7 @@
     },
     "hubspot_intake_form_P9ChAk": {
       "type": "hubspot-intake-form",
+      "disabled": true,
       "blocks": {
         "step_J7hAdg": {
           "type": "step",
