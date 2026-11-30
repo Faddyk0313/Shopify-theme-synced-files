@@ -140,7 +140,7 @@
   function keepHashAnchorInView() {
     if (!window.location.hash) return;
 
-    const settleTimeMs = 4000;
+    const settleTimeMs = 15000;
     let stopped = false;
     let resizeObserver = null;
     let rafId = null;
@@ -231,10 +231,7 @@
     const sectionEl = document.getElementById('3d-prod-configurator-section');
     const hashTarget = (window.location.hash || '').split('?')[0];
 
-    if (
-      hashTarget === '#3d-prod-configurator-section'
-      || hashTarget === '#shopify-section-{{ section.id }}'
-    ) {
+    if (hashTarget) {
       renderConfiguratorIframe();
       return;
     }

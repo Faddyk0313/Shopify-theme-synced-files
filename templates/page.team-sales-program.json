@@ -1118,7 +1118,7 @@
         "liquid_zwdpBq": {
           "type": "liquid",
           "settings": {
-            "liquid": "<div id=\"tbg-team-form\" style=\"max-width: 0px; max-height: 0px; overflow: hidden;\"></div>"
+            "liquid": "<!-- TBG Custom Code --><div style=\"max-width: 0px; max-height: 0px; overflow: hidden;\"></div><!-- End TBG Custom Code -->"
           }
         },
         "heading_wHxYiJ": {
