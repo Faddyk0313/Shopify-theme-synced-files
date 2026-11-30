@@ -9,14 +9,16 @@
     scroll-behavior: smooth;
   }
 
-  /* Keep anchored sections clear of the sticky header */
+  /* TBG custom code: keep anchored sections clear of the sticky header.
+     ID starts with a digit, so use attribute selector (#3d... is invalid CSS and drops the whole rule) */
   #tbg-team-form,
-  #3d-prod-configurator-section,
+  [id="3d-prod-configurator-section"],
   .shopify-section {
     scroll-margin-top: 100px;
   }
 
-  #3d-prod-configurator-section {
+  /* TBG custom code */
+  [id="3d-prod-configurator-section"] {
     position: relative;
     min-height: 400px;
   }
