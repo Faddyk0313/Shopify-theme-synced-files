@@ -15,6 +15,12 @@
   labels float fine on desktop but clip on narrow screens. Purely a CSS concern; the
   markup is identical at all widths.
 
+  Markup is two nested elements: the outer `.hs-field` is the grid cell (it carries
+  the span/autofit classes the CSS grid and assets/hubspot-form.js key off, plus
+  `data-field-wrapper`), and the inner `.hs-field__control` is theme.css's `.field`
+  that the floating-label machinery needs. Help text sits in the cell, below the
+  control. Do not move the span classes inward -- the grid selectors are direct-child.
+
   @param {object} block - A `field` block from a HubSpot form section
   @param {object} section - The parent section (used for unique ids)
 
@@ -31,7 +37,7 @@
   assign outside = block.settings.label_outside
 
   assign span = block.settings.span | default: '1'
-  assign wrapper_class = 'field hs-field hs-field--span-' | append: span
+  assign wrapper_class = 'hs-field hs-field--span-' | append: span
 
   # Full-width fields opt into measurement instead of taking both columns outright:
   # assets/hubspot-form.js keeps them at one column while the label still fits and
@@ -81,126 +87,169 @@
     {% endif %}
     {{ block.shopify_attributes }}
   >
-    {%- case field_type -%}
-      {%- when 'dropdown' -%}
-        {%- assign option_lines = block.settings.options | newline_to_br | split: '<br />' -%}
-        <select
-          class="select{{ float_class }}"
-          id="{{ field_id }}"
-          data-hs-field
-          data-hs-name="{{ hs_name }}"
-          data-hs-object="{{ object_type }}"
-          data-hs-type="dropdown"
-          {% if block.settings.required %}required{% else %}is="custom-select"{% endif %}
-        >
-          <option value="" disabled selected hidden></option>
-          {%- for line in option_lines -%}
-            {%- assign line_2 = line | strip -%}
-            {%- if line_2 != blank -%}
-              {%- assign parts = line_2 | split: '|' -%}
-              {%- assign opt_value = parts[0] | strip -%}
-              {%- if parts.size > 1 -%}
-                {%- assign opt_label = parts[1] | strip -%}
-              {%- else -%}
-                {%- assign opt_label = opt_value -%}
+    <div class="field hs-field__control">
+      {%- case field_type -%}
+        {%- when 'dropdown' -%}
+          {%- assign option_lines = block.settings.options | newline_to_br | split: '<br />' -%}
+          <select
+            class="select{{ float_class }}"
+            id="{{ field_id }}"
+            data-hs-field
+            data-hs-name="{{ hs_name }}"
+            data-hs-object="{{ object_type }}"
+            data-hs-type="dropdown"
+            {% if block.settings.required %}required{% else %}is="custom-select"{% endif %}
+          >
+            <option value="" disabled selected hidden></option>
+            {%- for line in option_lines -%}
+              {%- assign line_2 = line | strip -%}
+              {%- if line_2 != blank -%}
+                {%- assign parts = line_2 | split: '|' -%}
+                {%- assign opt_value = parts[0] | strip -%}
+                {%- if parts.size > 1 -%}
+                  {%- assign opt_label = parts[1] | strip -%}
+                {%- else -%}
+                  {%- assign opt_label = opt_value -%}
+                {%- endif -%}
+                <option value="{{ opt_value | escape }}">{{ opt_label }}</option>
               {%- endif -%}
-              <option value="{{ opt_value | escape }}">{{ opt_label }}</option>
+            {%- endfor -%}
+          </select>
+          {%- render 'icon', icon: 'chevron-up', size: 'sm', class: 'absolute pointer-events-none' -%}
+
+        {%- when 'file' -%}
+          {%- comment -%}
+            A file input has no value to float a label against, so the label -- and its
+            help text -- sit above the control instead of using the theme's floating
+            pattern.
+
+            The file is not sent to HubSpot's forms API, which is JSON-only. It is uploaded
+            to HubSpot File Manager through the relay named by `upload_endpoint` on the
+            section, and the URL that comes back is submitted as this field's value --
+            `ts_logo_upload` is a text property holding a URL. See assets/hubspot-form.js.
+          {%- endcomment -%}
+          <label class="label hs-field__label" for="{{ field_id }}">
+            {{- label -}}
+            {%- if block.settings.required -%}
+              <span class="hs-field__required" aria-hidden="true">*</span>
             {%- endif -%}
-          {%- endfor -%}
-        </select>
-        {%- render 'icon', icon: 'chevron-up', size: 'sm', class: 'absolute pointer-events-none' -%}
+          </label>
+          {%- if block.settings.help_text != blank -%}
+            <p class="hs-field__help text-sm" id="{{ field_id }}-help">{{ block.settings.help_text }}</p>
+          {%- endif -%}
+          <input
+            class="input"
+            type="file"
+            id="{{ field_id }}"
+            data-hs-field
+            data-hs-name="{{ hs_name }}"
+            data-hs-object="{{ object_type }}"
+            data-hs-type="file"
+            accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.pdf,.ai,.eps"
+            {% if block.settings.help_text != blank %}aria-describedby="{{ field_id }}-help"{% endif %}
+            {% if block.settings.required %}required{% endif %}
+          >
 
-      {%- when 'file' -%}
-        {%- comment -%}
-          A file input has no value to float a label against, so the label -- and its
-          help text -- sit above the control instead of using the theme's floating
-          pattern.
+        {%- when 'checkbox' -%}
+          {%- comment -%}
+            HubSpot's single_checkbox. The label sits beside the box, not floating above
+            it, so it is emitted here rather than by the shared label block below.
+            An unchecked box submits nothing, matching HubSpot.
+          {%- endcomment -%}
+          <div class="hs-field__checkbox">
+            <input
+              class="checkbox"
+              type="checkbox"
+              id="{{ field_id }}"
+              data-hs-field
+              data-hs-name="{{ hs_name }}"
+              data-hs-object="{{ object_type }}"
+              data-hs-type="checkbox"
+              value="{{ block.settings.default_value | default: 'Yes' | escape }}"
+              {% if block.settings.help_text != blank %}aria-describedby="{{ field_id }}-help"{% endif %}
+              {% if block.settings.required %}required{% endif %}
+            >
+            <label class="hs-field__checkbox-label" for="{{ field_id }}">
+              {{- label -}}
+              {%- if block.settings.required -%}
+                <span class="hs-field__required" aria-hidden="true">*</span>
+              {%- endif -%}
+            </label>
+          </div>
 
-          The file is not sent to HubSpot's forms API, which is JSON-only. It is uploaded
-          to HubSpot File Manager through the relay named by `upload_endpoint` on the
-          section, and the URL that comes back is submitted as this field's value --
-          `ts_logo_upload` is a text property holding a URL. See assets/hubspot-form.js.
-        {%- endcomment -%}
-        <label class="label hs-field__label" for="{{ field_id }}">
+        {%- when 'textarea' -%}
+          <textarea
+            class="input{{ float_class }} hs-field__textarea"
+            id="{{ field_id }}"
+            rows="{{ block.settings.rows | default: 4 }}"
+            data-hs-field
+            data-hs-name="{{ hs_name }}"
+            data-hs-object="{{ object_type }}"
+            data-hs-type="textarea"
+            placeholder=" "
+            {% if block.settings.help_text != blank %}aria-describedby="{{ field_id }}-help"{% endif %}
+            {% if block.settings.required %}required{% endif %}
+          ></textarea>
+
+        {%- when 'date' -%}
+          <input
+            class="input{{ float_class }}"
+            type="date"
+            id="{{ field_id }}"
+            data-hs-field
+            data-hs-name="{{ hs_name }}"
+            data-hs-object="{{ object_type }}"
+            data-hs-type="date"
+            placeholder=" "
+            {% if block.settings.required %}required{% endif %}
+          >
+
+        {%- else -%}
+          {%- liquid
+            case field_type
+              when 'email'
+                assign input_type = 'email'
+                assign autocomplete = 'email'
+              when 'tel'
+                assign input_type = 'tel'
+                assign autocomplete = 'tel'
+              else
+                assign input_type = 'text'
+                assign autocomplete = block.settings.autocomplete
+            endcase
+
+            assign placeholder = block.settings.placeholder | default: label
+          -%}
+          <input
+            class="input{{ float_class }}"
+            type="{{ input_type }}"
+            id="{{ field_id }}"
+            data-hs-field
+            data-hs-name="{{ hs_name }}"
+            data-hs-object="{{ object_type }}"
+            data-hs-type="{{ field_type }}"
+            {% if block.settings.min_digits != blank %}data-min-digits="{{ block.settings.min_digits }}"{% endif %}
+            {% if block.settings.max_digits != blank %}data-max-digits="{{ block.settings.max_digits }}"{% endif %}
+            {% if autocomplete != blank %}autocomplete="{{ autocomplete }}"{% endif %}
+            {% if field_type == 'email' %}spellcheck="false" autocapitalize="off"{% endif %}
+            {% if block.settings.help_text != blank %}aria-describedby="{{ field_id }}-help"{% endif %}
+            value="{{ block.settings.default_value | escape }}"
+            placeholder="{{ placeholder | escape }}"
+            {% if block.settings.required %}required{% endif %}
+          >
+      {%- endcase -%}
+
+      {%- comment -%}Floating label: must follow the control for theme.css's sibling selector.{%- endcomment -%}
+      {%- unless field_type == 'file' or field_type == 'checkbox' -%}
+        <label class="label is-floating hs-field__label" for="{{ field_id }}">
           {{- label -}}
           {%- if block.settings.required -%}
             <span class="hs-field__required" aria-hidden="true">*</span>
           {%- endif -%}
         </label>
-        {%- if block.settings.help_text != blank -%}
-          <p class="hs-field__help text-sm" id="{{ field_id }}-help">{{ block.settings.help_text }}</p>
-        {%- endif -%}
-        <input
-          class="input"
-          type="file"
-          id="{{ field_id }}"
-          data-hs-field
-          data-hs-name="{{ hs_name }}"
-          data-hs-object="{{ object_type }}"
-          data-hs-type="file"
-          accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.pdf,.ai,.eps"
-          {% if block.settings.help_text != blank %}aria-describedby="{{ field_id }}-help"{% endif %}
-          {% if block.settings.required %}required{% endif %}
-        >
+      {%- endunless -%}
 
-      {%- when 'date' -%}
-        <input
-          class="input{{ float_class }}"
-          type="date"
-          id="{{ field_id }}"
-          data-hs-field
-          data-hs-name="{{ hs_name }}"
-          data-hs-object="{{ object_type }}"
-          data-hs-type="date"
-          placeholder=" "
-          {% if block.settings.required %}required{% endif %}
-        >
-
-      {%- else -%}
-        {%- liquid
-          case field_type
-            when 'email'
-              assign input_type = 'email'
-              assign autocomplete = 'email'
-            when 'tel'
-              assign input_type = 'tel'
-              assign autocomplete = 'tel'
-            else
-              assign input_type = 'text'
-              assign autocomplete = block.settings.autocomplete
-          endcase
-
-          assign placeholder = block.settings.placeholder | default: label
-        -%}
-        <input
-          class="input{{ float_class }}"
-          type="{{ input_type }}"
-          id="{{ field_id }}"
-          data-hs-field
-          data-hs-name="{{ hs_name }}"
-          data-hs-object="{{ object_type }}"
-          data-hs-type="{{ field_type }}"
-          {% if block.settings.min_digits != blank %}data-min-digits="{{ block.settings.min_digits }}"{% endif %}
-          {% if block.settings.max_digits != blank %}data-max-digits="{{ block.settings.max_digits }}"{% endif %}
-          {% if autocomplete != blank %}autocomplete="{{ autocomplete }}"{% endif %}
-          {% if field_type == 'email' %}spellcheck="false" autocapitalize="off"{% endif %}
-          {% if block.settings.help_text != blank %}aria-describedby="{{ field_id }}-help"{% endif %}
-          value="{{ block.settings.default_value | escape }}"
-          placeholder="{{ placeholder | escape }}"
-          {% if block.settings.required %}required{% endif %}
-        >
-    {%- endcase -%}
-
-    {%- comment -%}Floating label: must follow the control for theme.css's sibling selector.{%- endcomment -%}
-    {%- unless field_type == 'file' -%}
-      <label class="label is-floating hs-field__label" for="{{ field_id }}">
-        {{- label -}}
-        {%- if block.settings.required -%}
-          <span class="hs-field__required" aria-hidden="true">*</span>
-        {%- endif -%}
-      </label>
-    {%- endunless -%}
-
+    </div>
     {%- comment -%}File fields print their own help text above the control.{%- endcomment -%}
     {%- if block.settings.help_text != blank and field_type != 'file' -%}
       <p class="hs-field__help text-sm" id="{{ field_id }}-help">{{ block.settings.help_text }}</p>
