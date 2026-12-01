@@ -70,6 +70,7 @@
         "spacing_xp6LBk",
         "spacing_TdjGnx"
       ],
+      "disabled": true,
       "name": "black friday",
       "settings": {
         "transparent_header": true,
@@ -130,7 +131,6 @@
         "image_PDN7pr",
         "heading_FJgGcm"
       ],
-      "disabled": true,
       "custom_css": [
         "h1 {font-family: TITANFONT;}"
       ],
