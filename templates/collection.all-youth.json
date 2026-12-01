@@ -9,78 +9,6 @@
  */
 {
   "sections": {
-    "image_with_text_overlay_LmqN6L": {
-      "type": "image-with-text-overlay",
-      "blocks": {
-        "heading_8ptPLt": {
-          "type": "heading",
-          "settings": {
-            "heading": "{{ collection.title }}",
-            "heading_size": "title-lg tracking-heading",
-            "heading_tag": "h1",
-            "highlighted_text": "none",
-            "highlighted_scribble": "circle",
-            "highlighted_reveal": false
-          }
-        },
-        "subheading_iGpj9N": {
-          "type": "subheading",
-          "disabled": true,
-          "settings": {
-            "subheading": "CUT-RESISTANT",
-            "subheading_size": "subtitle-lg",
-            "secondary_color": true
-          }
-        },
-        "image_BKLFYT": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/icon_website_USA_novelcro.svg",
-            "image_width": "custom",
-            "image_max_width": 200,
-            "image_max_width_mobile": 150
-          }
-        }
-      },
-      "block_order": [
-        "heading_8ptPLt",
-        "subheading_iGpj9N",
-        "image_BKLFYT"
-      ],
-      "disabled": true,
-      "custom_css": [
-        "h1 {font-family: TITANFONT;}"
-      ],
-      "settings": {
-        "transparent_header": false,
-        "image": "{{ collection.image }}",
-        "image_height": "adapt",
-        "content_width": "small",
-        "content_position": "md:items-end md:justify-start",
-        "text_alignment": "left",
-        "image_mobile": "shopify://shop_images/james_hagens_titan_battlegear_home_mobile_321b4d42-109d-4eaf-a8b4-9fe02bac25b0.png",
-        "image_height_mobile": "adapt",
-        "content_position_mobile": "items-end justify-center",
-        "text_alignment_mobile": "center",
-        "color_text": "#ffffff",
-        "color_background": "",
-        "gradient_background": "",
-        "color_highlight": "#e2fb31",
-        "gradient_highlight": "",
-        "color_button_text": "#171717",
-        "color_button_background": "#ffffff",
-        "color_button_gradient": "",
-        "color_overlay": "#171717",
-        "overlay_opacity": 0,
-        "padding_top": 0,
-        "padding_bottom": 0,
-        "divider": false,
-        "full_width": true,
-        "rounded": false,
-        "enable_parallax": false,
-        "parallax_direction": "vertical"
-      }
-    },
     "logo_list_9FtRtp": {
       "type": "logo-list",
       "blocks": {
@@ -229,40 +157,6 @@
         "parallax_direction": "vertical"
       }
     },
-    "image_with_text_overlay_9hBe4F": {
-      "type": "image-with-text-overlay",
-      "disabled": true,
-      "name": "t:sections.image-with-text-overlay.name",
-      "settings": {
-        "transparent_header": true,
-        "image": "shopify://shop_images/ChatGPT_Image_May_20_2026_07_36_56_PM.png",
-        "image_height": "adapt",
-        "content_width": "small",
-        "content_position": "md:items-end md:justify-start",
-        "text_alignment": "left",
-        "image_mobile": "shopify://shop_images/ChatGPT_Image_May_20_2026_07_38_29_PM.png",
-        "image_height_mobile": "500px",
-        "content_position_mobile": "items-end justify-start",
-        "text_alignment_mobile": "left",
-        "color_text": "#ffffff",
-        "color_background": "",
-        "gradient_background": "",
-        "color_highlight": "#e0a580",
-        "gradient_highlight": "",
-        "color_button_text": "#171717",
-        "color_button_background": "#ffffff",
-        "color_button_gradient": "",
-        "color_overlay": "#171717",
-        "overlay_opacity": 70,
-        "padding_top": 0,
-        "padding_bottom": 0,
-        "divider": false,
-        "full_width": true,
-        "rounded": false,
-        "enable_parallax": false,
-        "parallax_direction": "vertical"
-      }
-    },
     "image_with_text_overlay_AQTGmV": {
       "type": "image-with-text-overlay",
       "blocks": {
@@ -367,6 +261,7 @@
         "button_4nnMp6",
         "subheading_MeryXT"
       ],
+      "disabled": true,
       "name": "Black Friday",
       "settings": {
         "transparent_header": true,
@@ -445,7 +340,6 @@
         "button_hgCwmG",
         "subheading_phT39F"
       ],
-      "disabled": true,
       "name": "3.0 Banner",
       "settings": {
         "transparent_header": true,
@@ -933,10 +827,8 @@
     }
   },
   "order": [
-    "image_with_text_overlay_LmqN6L",
     "logo_list_9FtRtp",
     "image_with_text_overlay_d6BhjR",
-    "image_with_text_overlay_9hBe4F",
     "image_with_text_overlay_AQTGmV",
     "image_with_text_overlay_H9nYcy",
     "image_with_text_overlay_m7Aq87",
