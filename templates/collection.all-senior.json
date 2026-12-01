@@ -367,6 +367,7 @@
         "button_bbxcyp",
         "subheading_3rzrXL"
       ],
+      "disabled": true,
       "name": "Black Friday",
       "settings": {
         "transparent_header": true,
@@ -445,7 +446,6 @@
         "button_Q6i4Wg",
         "subheading_Yqd4Yy"
       ],
-      "disabled": true,
       "name": "3.0 Banner",
       "settings": {
         "transparent_header": true,
