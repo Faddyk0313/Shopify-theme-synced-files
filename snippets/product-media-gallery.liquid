@@ -206,7 +206,7 @@
             {%- endif -%}
           {%- endfor -%}
 
-          {% comment %} TBG custom code - PDP video slide (always last) {% endcomment %}
+          {% comment %} TBG custom code - PDP video slide (always last). autoplay off: tap-to-play with sound; avoids theme's muted autoplay + iOS hidden-until-rendered path {% endcomment %}
           {%- if pdp_video_media -%}
             {%- render 'product-media',
               product: product,
@@ -224,7 +224,7 @@
               image_ratio_mobile: image_ratio_mobile,
               preload: false,
               sizes: sizes,
-              autoplay: enable_video_autoplay,
+              autoplay: false,
               loop: enable_video_looping,
               class: 'tbg-pdp-video-slide tbg-ab-video-gallery'
             -%}
