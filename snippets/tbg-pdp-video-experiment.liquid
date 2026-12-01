@@ -1,7 +1,9 @@
 {%- doc -%}
   TBG custom code
   PostHog experiment "video-in-pdp". Rendered in <head> on product pages.
-  CSS hides both new UIs by default (control). Variant just sets <html data-pdp-video> to turn its CSS back on:
+  CSS hides both new UIs by default (control) on every product page.
+  Flag check (= experiment exposure) runs ONLY on templates in TBG_TEST_TEMPLATES, so other PDPs are never enrolled/tracked.
+  Variant just sets <html data-pdp-video> to turn its CSS back on:
     video-in-gallery      -> .tbg-ab-video-gallery (gallery video slide + its thumbnail)
     videos-in-new-section -> .tbg-ab-video-section (Features and benefits section)
 {%- enddoc -%}
@@ -20,6 +22,21 @@
   // Theme editor: show both so designers can edit
   document.documentElement.dataset.pdpVideo = 'video-in-gallery videos-in-new-section';
   {%- else %}
+  {%- comment -%} TBG custom code: experiment only on these product templates (3.0 baselayer PDPs) {%- endcomment -%}
+  {%- assign tbg_test_templates = '3-0-pdp,3-0-pdp-yth,3-0-custom-team-pdp' | split: ',' -%}
+  {%- if tbg_test_templates contains template.suffix %}
+  // TBG custom code: QA preview link, no PostHog call = not tracked.
+  // ?pdp_video=video-in-gallery | videos-in-new-section | control  (remembered for this tab), ?pdp_video=off clears it.
+  let tbgQa = null;
+  try {
+    const param = new URLSearchParams(location.search).get('pdp_video');
+    if (param === 'off') sessionStorage.removeItem('tbg_pdp_video_qa');
+    else if (param) sessionStorage.setItem('tbg_pdp_video_qa', param);
+    tbgQa = sessionStorage.getItem('tbg_pdp_video_qa');
+  } catch (e) {}
+  if (tbgQa) {
+    if (tbgQa !== 'control') document.documentElement.dataset.pdpVideo = tbgQa;
+  } else
   document.addEventListener('DOMContentLoaded', () => {
     if (!window.posthog) return;
     posthog.onFeatureFlags(() => {
@@ -29,5 +46,6 @@
       }
     });
   });
+  {%- endif %}
   {%- endif %}
 </script>
