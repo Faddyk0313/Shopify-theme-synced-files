@@ -335,6 +335,8 @@
         "hide_variants": false,
         "enable_video_autoplay": true,
         "enable_video_looping": true,
+        "pdp_video_enable": true,
+        "pdp_video_url": "https://cdn.shopify.com/videos/c/o/v/fc6df73c3f0e44b3aed9fae521ce1e87.mp4",
         "mobile_layout": "full_width",
         "image_ratio_mobile": "adapt_first",
         "mobile_thumbnail": false,
@@ -692,6 +694,65 @@
         "padding_bottom": 28,
         "divider": false,
         "full_width": true,
+        "rounded": false
+      }
+    },
+    "features_and_benefits_LKQih9": {
+      "type": "features-and-benefits",
+      "blocks": {
+        "feature_RWqt9t": {
+          "type": "feature",
+          "settings": {
+            "title": "Maximum cut resistance",
+            "text": "<p><strong>TITANOTEX™ AERO Fabric</strong> – Rated up to ANSI A9, (scale of A1-A9), while the other products in the market average an A3.</p>"
+          }
+        },
+        "feature_7n99gX": {
+          "type": "feature",
+          "settings": {
+            "title": "No velcro – easy on/off",
+            "text": "<p><strong>Patented Stretch ProCurve™ Collar</strong> – Adaptive protection that moves with the athlete. No straps. No irritation. No velcro.</p>"
+          }
+        },
+        "feature_4yRX7M": {
+          "type": "feature",
+          "settings": {
+            "title": "Full coverage",
+            "text": "<p><strong>Patented Arc~Guard™ Collar</strong> – Anatomically contoured to protect the carotid and jugular without restricting motion.</p>"
+          }
+        },
+        "feature_yp7MHm": {
+          "type": "feature",
+          "settings": {
+            "title": "Unrestricted comfort",
+            "text": "<p>Thermo-regulated, moisture-wicking 4-way stretch fabric – with back and underarm mesh for maximum breathability.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "feature_RWqt9t",
+        "feature_7n99gX",
+        "feature_4yRX7M",
+        "feature_yp7MHm"
+      ],
+      "name": "Features and benefits",
+      "settings": {
+        "heading": "Features and benefits",
+        "text": "<p>Titan BattleGear delivers the highest level of cut resistance in hockey where it counts – neck and wrists. Play with confidence knowing you’re fully covered.</p>",
+        "heading_size": 72,
+        "heading_size_mobile": 40,
+        "video_url": "https://cdn.shopify.com/videos/c/o/v/fc6df73c3f0e44b3aed9fae521ce1e87.mp4",
+        "cards_width": 35,
+        "card_title_size": 32,
+        "card_title_size_mobile": 26,
+        "color_text": "#1a1a1a",
+        "color_background": "#f0f0f0",
+        "card_background": "#ffffff",
+        "card_text": "#1a1a1a",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "divider": false,
+        "full_width": false,
         "rounded": false
       }
     },
@@ -1562,6 +1623,7 @@
     "rich_text_Ahmf3k",
     "titanpdp_comparison_table_tzW3nc",
     "portfolio_custom_9xyKVG",
+    "features_and_benefits_LKQih9",
     "image_with_text_overlay_ztgAhb",
     "rich_text_fgbBDk",
     "titanpdp_comparison_table_rWLN6K",
