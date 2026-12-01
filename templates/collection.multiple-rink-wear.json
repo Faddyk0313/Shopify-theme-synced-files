@@ -161,7 +161,6 @@
         "heading_jpEARD",
         "button_QRK6eh"
       ],
-      "disabled": true,
       "name": "Rich text",
       "settings": {
         "text_alignment": "center",
@@ -237,6 +236,7 @@
         "image_jPaAtA",
         "button_6tRA3N"
       ],
+      "disabled": true,
       "name": "Rich text",
       "settings": {
         "text_alignment": "center",
