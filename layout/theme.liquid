@@ -46,6 +46,11 @@
 
     <link rel="stylesheet" href="{{ 'apps.css' | asset_url }}" media="print" fetchpriority="low" onload="this.media='all'">
 
+    {% comment %} TBG custom code - PostHog PDP video A/B test gate (before paint) {% endcomment %}
+    {%- if template.name == 'product' -%}
+      {%- render 'tbg-pdp-video-experiment' -%}
+    {%- endif -%}
+
     {{ content_for_header }}
 
     <script src="{{ 'vendor.js' | asset_url }}" defer="defer"></script>
