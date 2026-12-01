@@ -18,6 +18,10 @@
 
   /* Video slide: fit the whole video, no cropping */
   .tbg-pdp-video-slide video-media > :is(video, img) { object-fit: contain !important; }
+  /* iOS fix: with theme autoplay on, <video> stays opacity:0 until [rendered] (requestVideoFrameCallback),
+     which iOS WebKit (Safari + Chrome on iPhone) doesn't fire for an invisible video -> grey box with sound.
+     Once loaded the poster is hidden anyway, so always show the video. */
+  .tbg-pdp-video-slide video-media[loaded] > video { opacity: 1 !important; visibility: visible !important; }
   /* Size the <video> box itself to the video's ratio and center it, so native controls sit on the video (not the slot bottom) */
   .tbg-pdp-video-slide video-media > video:not(:fullscreen) { position: absolute; inset: 0; margin: auto; width: 100%; height: auto; max-height: 100%; }
 
