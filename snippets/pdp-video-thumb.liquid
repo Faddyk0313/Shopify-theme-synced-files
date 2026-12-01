@@ -89,6 +89,16 @@
         this.slider.select(index + 1);
         this.gallery.querySelectorAll('media-dots [aria-current="true"]').forEach((dot) => dot.setAttribute('aria-current', 'false'));
         this.setActive(true);
+
+        // Start with sound inside the click (user gesture). Theme autoplay would start it muted after the scroll.
+        const media = this.slider.itemsToShow[index].querySelector('video-media');
+        if (!media) return;
+        media.paused = false;
+        media.play(); // swaps the <template> for the real <video> synchronously
+        const video = media.querySelector('video');
+        if (!video) return;
+        video.muted = false;
+        video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
       }
     });
   }

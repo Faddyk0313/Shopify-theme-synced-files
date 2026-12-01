@@ -148,7 +148,7 @@
 
   {% comment %} TBG custom code {% endcomment %}
   <div class="product__media-container flex flex-col gap-4 
-    {%- if gallery_layout == 'thumbnail' %} items-center{% if thumbnail_position == 'beside' %} lg:flex-row{% endif %}{% endif -%}"
+    {%- if gallery_layout == 'thumbnail' %} align-center lg:items-start{% if thumbnail_position == 'beside' %} lg:flex-row{% endif %}{% endif -%}"
   >
     <div class="relative w-full h-full">
       {% comment %} TBG custom Code {% endcomment %}
