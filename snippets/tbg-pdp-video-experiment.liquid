@@ -36,16 +36,24 @@
   } catch (e) {}
   if (tbgQa) {
     if (tbgQa !== 'control') document.documentElement.dataset.pdpVideo = tbgQa;
-  } else
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!window.posthog) return;
-    posthog.onFeatureFlags(() => {
-      const variant = posthog.getFeatureFlag('video-in-pdp');
-      if (variant === 'video-in-gallery' || variant === 'videos-in-new-section') {
-        document.documentElement.dataset.pdpVideo = variant;
+  } else {
+    // TBG custom code: PostHog starts in <head> on these templates (snippets/tbg-posthog-init.liquid, rendered
+    // after this snippet) and otherwise after window load, so poll for it instead of checking once. Gives up after ~20s.
+    let tbgTries = 0;
+    (function tbgWaitForPosthog() {
+      const ph = window.posthog;
+      if (ph && typeof ph.onFeatureFlags === 'function') {
+        ph.onFeatureFlags(() => {
+          const variant = window.posthog.getFeatureFlag('video-in-pdp');
+          if (variant === 'video-in-gallery' || variant === 'videos-in-new-section') {
+            document.documentElement.dataset.pdpVideo = variant;
+          }
+        });
+        return;
       }
-    });
-  });
+      if (++tbgTries < 400) setTimeout(tbgWaitForPosthog, 50);
+    })();
+  }
   {%- endif %}
   {%- endif %}
 </script>

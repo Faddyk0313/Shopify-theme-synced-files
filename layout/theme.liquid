@@ -78,6 +78,8 @@
     {% render 'wsg-custom' %}
     {%- comment -%} PostHog T5 sizing events {%- endcomment -%}
     {%- render 'tbg-size-tracking' -%}
+    {%- comment -%} TBG custom code: PostHog loader (early on video-in-pdp test templates) {%- endcomment -%}
+    {%- render 'tbg-posthog-init' -%}
 
     {% if template contains 'product' and product.tags contains 'private' %}
       <meta name="robots" content="noindex, nofollow">
@@ -677,75 +679,8 @@
           rdt('init', 'a2_goa189yz0f24');
           rdt('track', 'PageVisit');
 
-          !(function (t, e) {
-            var o;
-            var n;
-            var p;
-            var r;
-            if (e.__SV || (window.posthog && window.posthog.__loaded)) return;
-            window.posthog = e;
-            e._i = [];
-            e.init = function (i, s, a) {
-              function g(target, name) {
-                var parts = name.split('.');
-                if (parts.length === 2) {
-                  target = target[parts[0]];
-                  name = parts[1];
-                }
-                target[name] = function () {
-                  target.push([name].concat(Array.prototype.slice.call(arguments, 0)));
-                };
-              }
-              p = t.createElement('script');
-              p.type = 'text/javascript';
-              p.crossOrigin = 'anonymous';
-              p.async = true;
-              var assetsHost = s.api_host && s.api_host.indexOf('.i.posthog.com') > -1
-                ? s.api_host.replace('.i.posthog.com', '-assets.i.posthog.com')
-                : 'https://us-assets.i.posthog.com';
-              p.src = assetsHost + '/static/array.js';
-              r = t.getElementsByTagName('script')[0];
-              r.parentNode.insertBefore(p, r);
-              var u = e;
-              if (a !== undefined) {
-                u = e[a] = [];
-              } else {
-                a = 'posthog';
-              }
-              u.people = u.people || [];
-              u.toString = function (debug) {
-                var name = 'posthog';
-                if (a !== 'posthog') name += '.' + a;
-                if (!debug) name += ' (stub)';
-                return name;
-              };
-              u.people.toString = function () {
-                return u.toString(1) + '.people (stub)';
-              };
-              o = 'capture identify alias set_config register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags onSessionId get_session_id get_distinct_id group setPersonProperties captureException'.split(' ');
-              for (n = 0; n < o.length; n++) g(u, o[n]);
-              e._i.push([i, s, a]);
-            };
-            e.__SV = 1;
-          })(document, Array.isArray(window.posthog) ? window.posthog : []);
-
-          posthog.init('phc_5OKb3d3E7BPOs78n9YNJ65ETjPSUyEI9YFcpj7Cil3x', {
-            api_host: 'https://us.i.posthog.com',
-            ui_host: 'https://us.posthog.com',
-            capture_pageview: true,
-            capture_pageleave: false,
-            disable_session_recording: true,
-            autocapture: false,
-            enable_heatmaps: false,
-            cross_subdomain_cookie: false,
-            persistence: 'localStorage+cookie',
-            defaults: '2026-01-30',
-            person_profiles: 'identified_only',
-            // TBG Custom Code: T5 adds the landing size to product-page pageviews (snippets/tbg-size-tracking.liquid)
-            before_send: function (event) {
-              return window.tbgSizeTracking ? window.tbgSizeTracking.beforeSend(event) : event;
-            }
-          });
+          {% comment %} TBG Custom Code: PostHog stub + init moved to snippets/tbg-posthog-init.liquid (runs once; may already have started in <head>) {% endcomment %}
+          if (window.tbgLoadPosthog) window.tbgLoadPosthog();
 
           {% comment %} TBG Custom Code {% endcomment %}
           // T2 (PostHog Phase 2): identify logged-in customers by Shopify customer ID

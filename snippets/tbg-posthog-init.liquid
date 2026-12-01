@@ -1,0 +1,105 @@
+{%- doc -%}
+  TBG custom code
+  PostHog loader. Defines window.tbgLoadPosthog() (runs once: stub + posthog.init).
+  layout/theme.liquid calls it from loadDeferredTrackers (window load + idle) on every page.
+  On the "video-in-pdp" experiment templates it is called right away in <head>, so feature flags
+  resolve sooner and the variant swap (flash of control) is shorter.
+  Render AFTER tbg-size-tracking (before_send uses window.tbgSizeTracking).
+{%- enddoc -%}
+
+{%- liquid
+  # TBG custom code: keep in sync with tbg_test_templates in snippets/tbg-pdp-video-experiment.liquid
+  assign tbg_ph_early_templates = '3-0-pdp,3-0-pdp-yth,3-0-custom-team-pdp' | split: ','
+  assign tbg_ph_early = false
+  if template.name == 'product' and tbg_ph_early_templates contains template.suffix and request.design_mode == false
+    assign tbg_ph_early = true
+  endif
+-%}
+
+{%- if tbg_ph_early -%}
+  {% comment %} TBG custom code {% endcomment %}
+  <link rel="preconnect" href="https://us-assets.i.posthog.com" crossorigin>
+  <link rel="preconnect" href="https://us.i.posthog.com" crossorigin>
+{%- endif -%}
+
+{% comment %} TBG custom code {% endcomment %}
+<script>
+  window.tbgLoadPosthog = function () {
+    if (window.__tbgPosthogStarted) return;
+    window.__tbgPosthogStarted = true;
+
+    !(function (t, e) {
+      var o;
+      var n;
+      var p;
+      var r;
+      if (e.__SV || (window.posthog && window.posthog.__loaded)) return;
+      window.posthog = e;
+      e._i = [];
+      e.init = function (i, s, a) {
+        function g(target, name) {
+          var parts = name.split('.');
+          if (parts.length === 2) {
+            target = target[parts[0]];
+            name = parts[1];
+          }
+          target[name] = function () {
+            target.push([name].concat(Array.prototype.slice.call(arguments, 0)));
+          };
+        }
+        p = t.createElement('script');
+        p.type = 'text/javascript';
+        p.crossOrigin = 'anonymous';
+        p.async = true;
+        var assetsHost = s.api_host && s.api_host.indexOf('.i.posthog.com') > -1
+          ? s.api_host.replace('.i.posthog.com', '-assets.i.posthog.com')
+          : 'https://us-assets.i.posthog.com';
+        p.src = assetsHost + '/static/array.js';
+        r = t.getElementsByTagName('script')[0];
+        r.parentNode.insertBefore(p, r);
+        var u = e;
+        if (a !== undefined) {
+          u = e[a] = [];
+        } else {
+          a = 'posthog';
+        }
+        u.people = u.people || [];
+        u.toString = function (debug) {
+          var name = 'posthog';
+          if (a !== 'posthog') name += '.' + a;
+          if (!debug) name += ' (stub)';
+          return name;
+        };
+        u.people.toString = function () {
+          return u.toString(1) + '.people (stub)';
+        };
+        o = 'capture identify alias set_config register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags onSessionId get_session_id get_distinct_id group setPersonProperties captureException'.split(' ');
+        for (n = 0; n < o.length; n++) g(u, o[n]);
+        e._i.push([i, s, a]);
+      };
+      e.__SV = 1;
+    })(document, Array.isArray(window.posthog) ? window.posthog : []);
+
+    posthog.init('phc_5OKb3d3E7BPOs78n9YNJ65ETjPSUyEI9YFcpj7Cil3x', {
+      api_host: 'https://us.i.posthog.com',
+      ui_host: 'https://us.posthog.com',
+      capture_pageview: true,
+      capture_pageleave: false,
+      disable_session_recording: true,
+      autocapture: false,
+      enable_heatmaps: false,
+      cross_subdomain_cookie: false,
+      persistence: 'localStorage+cookie',
+      defaults: '2026-01-30',
+      person_profiles: 'identified_only',
+      // TBG Custom Code: T5 adds the landing size to product-page pageviews (snippets/tbg-size-tracking.liquid)
+      before_send: function (event) {
+        return window.tbgSizeTracking ? window.tbgSizeTracking.beforeSend(event) : event;
+      }
+    });
+  };
+  {%- if tbg_ph_early %}
+  // TBG custom code: video-in-pdp experiment template, start PostHog now instead of after window load
+  window.tbgLoadPosthog();
+  {%- endif %}
+</script>
