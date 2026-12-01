@@ -385,12 +385,9 @@
           -%}
 
           {% comment %} TBG custom code - PDP video thumbnail styles + behavior {% endcomment %}
-          {%- comment -%} TBG custom code: disabled while testing theme-default video. Restore from branch backup/pdp-video-gallery-custom {%- endcomment -%}
-          {%- comment -%}
           {%- if section.settings.pdp_video_enable -%}
             {%- render 'pdp-video-thumb' -%}
           {%- endif -%}
-          {%- endcomment -%}
 
           {%- liquid
             if icon_list_block and icon_list_block.settings.show_below_media
