@@ -1,0 +1,406 @@
+{% comment %} TBG custom code - Features and benefits (cards + video). Ported from TITAN_NEW_THEME, adapted to Concept. {% endcomment %}
+{%- liquid
+  assign fab_video = section.settings.video
+  assign fab_mp4 = ''
+  assign fab_hls = ''
+  assign fab_poster = section.settings.poster | default: fab_video.preview_image
+
+  if fab_video != blank
+    # Shopify transcodes picked videos: HLS (adaptive, starts at low bitrate) + faststart mp4 renditions
+    assign fab_best_h = 0
+    for source in fab_video.sources
+      if source.format == 'm3u8'
+        assign fab_hls = source.url
+      elsif source.format == 'mp4' and source.height <= 720 and source.height > fab_best_h
+        assign fab_mp4 = source.url
+        assign fab_best_h = source.height
+      endif
+    endfor
+  endif
+  if fab_mp4 == ''
+    assign fab_mp4 = section.settings.video_url | strip
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    {%- render 'section-variables', section: section -%}
+    --fab-card-bg: {{ section.settings.card_background }};
+    --fab-card-text: {{ section.settings.card_text }};
+    --fab-heading-size: {{ section.settings.heading_size_mobile }}px;
+    --fab-title-size: {{ section.settings.card_title_size_mobile }}px;
+  }
+
+  #shopify-section-{{ section.id }} .fab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "video" "cards";
+    gap: var(--sp-6);
+  }
+
+  #shopify-section-{{ section.id }} .fab__intro { grid-area: intro; display: flex; flex-direction: column; gap: var(--sp-3); text-align: center; }
+  #shopify-section-{{ section.id }} .fab__heading { font-family: 'Armourxbd', sans-serif; font-size: var(--fab-heading-size); line-height: 1; text-transform: uppercase; margin: 0; }
+  #shopify-section-{{ section.id }} .fab__text p { margin: 0; }
+
+  #shopify-section-{{ section.id }} .fab__cards { grid-area: cards; display: grid; grid-auto-rows: 1fr; gap: var(--sp-4); }
+  #shopify-section-{{ section.id }} .fab__card {
+    display: flex; flex-direction: column; justify-content: center; gap: var(--sp-2);
+    padding: var(--sp-5) var(--sp-6);
+    background: var(--fab-card-bg); color: var(--fab-card-text);
+    box-shadow: 0 6px 20px rgb(0 0 0 / .08);
+  }
+  #shopify-section-{{ section.id }} .fab__card-icon { width: 56px; height: 56px; margin-bottom: var(--sp-1); }
+  #shopify-section-{{ section.id }} .fab__card-icon img { width: 100%; height: 100%; object-fit: contain; }
+  #shopify-section-{{ section.id }} .fab__card-title { font-family: 'Armourxbd', sans-serif; font-size: var(--fab-title-size); line-height: 1.05; text-transform: uppercase; margin: 0; color: inherit; }
+  #shopify-section-{{ section.id }} .fab__card-text { font-size: 15px; line-height: 1.4; color: inherit; }
+  #shopify-section-{{ section.id }} .fab__card-text p { margin: 0; }
+
+  #shopify-section-{{ section.id }} .fab__video { grid-area: video; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; box-shadow: 0 6px 20px rgb(0 0 0 / .12); }
+  #shopify-section-{{ section.id }} .fab__video video,
+  #shopify-section-{{ section.id }} .fab__poster img,
+  #shopify-section-{{ section.id }} .fab__poster .placeholder-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #shopify-section-{{ section.id }} .fab__video video { object-fit: contain; }
+  #shopify-section-{{ section.id }} .fab__poster { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; cursor: pointer; transition: opacity var(--animation-short); }
+  #shopify-section-{{ section.id }} .fab__play {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    width: 64px; height: 64px; border-radius: 50%;
+    color: #fff; background: rgb(120 120 120 / .7); backdrop-filter: blur(4px);
+    transition: transform var(--animation-short), background-color var(--animation-short);
+  }
+  #shopify-section-{{ section.id }} .fab__play svg { width: 24px; height: 24px; margin-inline-start: 4px; }
+  #shopify-section-{{ section.id }} .fab__poster:hover .fab__play { transform: scale(1.08); background: rgb(120 120 120 / .85); }
+  #shopify-section-{{ section.id }} .fab__video.is-started .fab__poster { opacity: 0; pointer-events: none; }
+
+  @media screen and (min-width: 1024px) {
+    #shopify-section-{{ section.id }} {
+      --fab-heading-size: {{ section.settings.heading_size }}px;
+      --fab-title-size: {{ section.settings.card_title_size }}px;
+    }
+    #shopify-section-{{ section.id }} .fab {
+      grid-template-columns: minmax(0, {{ section.settings.cards_width }}fr) minmax(0, {{ 100 | minus: section.settings.cards_width }}fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "cards intro" "cards video";
+      column-gap: var(--sp-14);
+      row-gap: var(--sp-10);
+    }
+    #shopify-section-{{ section.id }} .fab__intro { text-align: start; }
+    #shopify-section-{{ section.id }} .fab__video { align-self: end; }
+    #shopify-section-{{ section.id }} .fab__play { width: 88px; height: 88px; }
+    #shopify-section-{{ section.id }} .fab__play svg { width: 32px; height: 32px; }
+  }
+</style>
+
+<div class="section section--padding tbg-ab-video-section{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded relative{% endif %}">
+  <div class="page-width{% if section.settings.full_width %} page-width--full{% endif %} relative">
+    <div class="fab">
+      {%- if section.settings.heading != blank or section.settings.text != blank -%}
+        <div class="fab__intro">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="fab__heading">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="fab__text rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="fab__video" id="FabVideo-{{ section.id }}">
+        {%- if fab_mp4 != '' or fab_hls != '' -%}
+          <video playsinline preload="none" controlslist="nodownload" disablepictureinpicture>
+            {%- if fab_hls != '' -%}<source src="{{ fab_hls }}" type="application/x-mpegURL">{%- endif -%}
+            {%- if fab_mp4 != '' -%}<source src="{{ fab_mp4 }}" type="video/mp4">{%- endif -%}
+          </video>
+        {%- endif -%}
+        <button type="button" class="fab__poster" aria-label="{{ 'products.media.play_video' | t | escape }}">
+          {%- if fab_poster != blank -%}
+            {{- fab_poster | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 1024px) 60vw, 100vw', widths: '600,900,1200,1600', alt: '' -}}
+          {%- elsif fab_mp4 == '' and fab_hls == '' -%}
+            {{- 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' -}}
+          {%- endif -%}
+          <span class="fab__play">{%- render 'icon', icon: 'play' -%}</span>
+        </button>
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="fab__cards">
+          {%- for block in section.blocks -%}
+            <div class="fab__card" {{ block.shopify_attributes }}>
+              {%- if block.settings.icon != blank -%}
+                <div class="fab__card-icon">
+                  {{- block.settings.icon | image_url: width: 112 | image_tag: loading: 'lazy', widths: '56,112', alt: '' -}}
+                </div>
+              {%- endif -%}
+              {%- if block.settings.title != blank -%}
+                <h3 class="fab__card-title">{{ block.settings.title }}</h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <div class="fab__card-text rte">{{ block.settings.text }}</div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% comment %} TBG custom code - fast-start video: preload metadata near viewport, buffer on hover/touch, play inside click {% endcomment %}
+<script>
+  (() => {
+    const root = document.getElementById('FabVideo-{{ section.id }}');
+    const video = root?.querySelector('video');
+    const poster = root?.querySelector('.fab__poster');
+    if (!video || !poster) return;
+
+    const warm = (level) => { if (level === 'auto' || video.preload === 'none') video.preload = level; };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { warm('metadata'); io.disconnect(); }
+      }, { rootMargin: '600px 0px' });
+      io.observe(root);
+    } else {
+      warm('metadata');
+    }
+
+    ['pointerenter', 'touchstart', 'focus'].forEach((type) => poster.addEventListener(type, () => warm('auto'), { passive: true, once: true }));
+
+    poster.addEventListener('click', () => {
+      warm('auto');
+      root.classList.add('is-started');
+      video.controls = true;
+      video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Features and benefits",
+  "tag": "section",
+  "class": "section-features-benefits",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Features and benefits"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Description",
+      "default": "<p>Titan BattleGear delivers the highest level of cut resistance in hockey where it counts – neck and wrists. Play with confidence knowing you’re fully covered.</p>"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 24,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size (desktop)",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size (mobile)",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Video"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video",
+      "info": "Recommended. Shopify serves optimized versions that start faster. Overrides Video URL."
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Video URL",
+      "default": "https://cdn.shopify.com/videos/c/o/v/fc6df73c3f0e44b3aed9fae521ce1e87.mp4",
+      "info": "Used when no video is selected above. mp4 link from Content > Files."
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Cover image",
+      "info": "16:9. Defaults to the selected video's preview."
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "range",
+      "id": "cards_width",
+      "min": 30,
+      "max": 60,
+      "step": 1,
+      "unit": "%",
+      "label": "Cards column width (desktop)",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Card title size (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "card_title_size_mobile",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Card title size (mobile)",
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "t:sections.global.settings.header__colors.content"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "t:sections.global.settings.text.label",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "color_background",
+      "label": "t:sections.global.settings.color_background.label",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_text",
+      "label": "Card text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.global.settings.header__section.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.global.settings.padding_top.label",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.global.settings.padding_bottom.label",
+      "default": 72
+    },
+    {
+      "type": "checkbox",
+      "id": "divider",
+      "default": false,
+      "label": "t:sections.global.settings.divider.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "default": false,
+      "label": "t:sections.global.settings.full_width.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "rounded",
+      "default": false,
+      "label": "t:sections.global.settings.rounded.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Maximum cut resistance"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p><strong>TITANOTEX™ AERO Fabric</strong> – Rated up to ANSI A9, (scale of A1-A9), while the other products in the market average an A3.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Features and benefits",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Maximum cut resistance",
+            "text": "<p><strong>TITANOTEX™ AERO Fabric</strong> – Rated up to ANSI A9, (scale of A1-A9), while the other products in the market average an A3.</p>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "No velcro – easy on/off",
+            "text": "<p><strong>Patented Stretch ProCurve™ Collar</strong> – Adaptive protection that moves with the athlete. No straps. No irritation. No velcro.</p>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Full coverage",
+            "text": "<p><strong>Patented Arc~Guard™ Collar</strong> – Anatomically contoured to protect the carotid and jugular without restricting motion.</p>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Unrestricted comfort",
+            "text": "<p>Thermo-regulated, moisture-wicking 4-way stretch fabric – with back and underarm mesh for maximum breathability.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

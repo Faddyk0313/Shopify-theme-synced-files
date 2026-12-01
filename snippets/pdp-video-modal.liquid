@@ -1,0 +1,125 @@
+{%- doc -%}
+  TBG custom code
+  PDP video popup: landscape video in a centered modal (native <dialog>).
+  Trigger buttons live in product-media-gallery ([data-pdp-video-open]) and are matched by dialog id,
+  so they keep working after the gallery re-renders on variant change.
+
+  @param {string} id - Dialog id
+  @param {string} video_src - mp4 URL
+  @param {string} [poster] - Poster image URL
+{%- enddoc -%}
+
+{% comment %} TBG custom code {% endcomment %}
+<dialog id="{{ id }}" class="pdp-video-modal" aria-label="{{ 'products.media.play_video' | t | escape }}">
+  <div class="pdp-video-modal__inner">
+    <button type="button" class="pdp-video-modal__close" data-pdp-video-close aria-label="{{ 'general.accessibility.close' | t | escape }}">
+      {%- render 'icon', icon: 'close', size: 'sm' -%}
+    </button>
+    <video
+      class="pdp-video-modal__video"
+      src="{{ video_src }}"
+      {% if poster != blank %}poster="{{ poster }}"{% endif %}
+      preload="none"
+      controls
+      playsinline
+      controlslist="nodownload"
+      disablepictureinpicture
+    ></video>
+  </div>
+</dialog>
+
+{% comment %} TBG custom code {% endcomment %}
+<style>
+  .pdp-thumbs-wrap { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); }
+  .pdp-thumbs-wrap > .product__thumbnails.with-dots { width: auto; }
+  .pdp-video-trigger { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; cursor: pointer; color: rgb(var(--color-foreground)); }
+  .pdp-video-trigger__icon { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .pdp-video-trigger__icon svg { width: 12px; height: 12px; }
+
+  @media screen and (max-width: 1023px) {
+    .pdp-video-trigger { width: var(--sp-6); height: var(--sp-6); }
+    .pdp-video-trigger__img { display: none; }
+  }
+
+  @media screen and (min-width: 1024px) {
+    .pdp-thumbs-wrap { justify-content: flex-start; gap: var(--sp-4); }
+    .pdp-thumbs-wrap--beside { order: -1; flex-direction: column; align-items: stretch; flex-shrink: 0; width: var(--sp-28); }
+    .pdp-thumbs-wrap--beside > .product__thumbnails { width: 100%; }
+    .pdp-video-trigger { width: var(--sp-23); overflow: hidden; }
+    .pdp-thumbs-wrap--beside .pdp-video-trigger { width: 100%; }
+    [data-rounded-block=round] .pdp-video-trigger { border-radius: var(--sp-2d5); }
+    .pdp-video-trigger__img { display: block; width: 100%; height: auto; aspect-ratio: 1156 / 1428; object-fit: cover; }
+    .pdp-video-trigger__icon { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; color: #fff; background: rgb(0 0 0 / .55); transition: transform var(--animation-short); }
+    .pdp-video-trigger__icon svg { width: 16px; height: 16px; margin-inline-start: 3px; }
+    .pdp-video-trigger:hover .pdp-video-trigger__icon { transform: scale(1.1); }
+  }
+
+  .pdp-video-modal { padding: 0; border: 0; background: transparent; overflow: visible; max-width: none; max-height: none; width: min(1100px, 92vw, calc(82vh * 16 / 9)); }
+  .pdp-video-modal::backdrop { background: rgb(0 0 0 / .85); }
+  .pdp-video-modal__inner { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-2); }
+  .pdp-video-modal__close { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; background: rgb(255 255 255 / .15); cursor: pointer; }
+  .pdp-video-modal__close:hover { background: rgb(255 255 255 / .3); }
+  .pdp-video-modal__video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: var(--rounded-block, 0); }
+  html.pdp-video-open { overflow: hidden; }
+</style>
+
+{% comment %} TBG custom code {% endcomment %}
+<script>
+  (() => {
+    if (window.__pdpVideoModal) return;
+    window.__pdpVideoModal = true;
+
+    const getDialog = (el) => document.getElementById(el.getAttribute('data-pdp-video-open'));
+    const warm = (video, level) => {
+      if (!video) return;
+      if (level === 'auto' || video.preload === 'none') video.preload = level;
+    };
+
+    // Fetch video metadata (moov) once page is idle -> no startup delay on first click
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
+    // TBG custom code: only for visible triggers (A/B gated ones stay hidden -> no download)
+    const warmMetadata = () => idle(() => document.querySelectorAll('[data-pdp-video-open]').forEach((t) => {
+      if (t.getClientRects().length) warm(getDialog(t)?.querySelector('video'), 'metadata');
+    }));
+    const warmAfterLoad = () => (document.readyState === 'complete' ? warmMetadata() : window.addEventListener('load', warmMetadata, { once: true }));
+    warmAfterLoad();
+    document.addEventListener('tbg:pdp-video', warmAfterLoad);
+
+    // Buffer real data on intent (hover / touch / focus) before the click lands
+    const onIntent = (event) => {
+      const trigger = event.target.closest?.('[data-pdp-video-open]');
+      if (trigger) warm(getDialog(trigger)?.querySelector('video'), 'auto');
+    };
+    ['pointerover', 'touchstart', 'focusin'].forEach((type) => document.addEventListener(type, onIntent, { passive: true }));
+
+    const close = (dialog) => dialog.open && dialog.close();
+
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-pdp-video-open]');
+      if (trigger) {
+        const dialog = getDialog(trigger);
+        const video = dialog?.querySelector('video');
+        if (!dialog || !video) return;
+        event.preventDefault();
+        warm(video, 'auto');
+        dialog.showModal();
+        document.documentElement.classList.add('pdp-video-open');
+        video.muted = false;
+        // play() inside the click gesture -> starts with sound; fallback to muted if browser blocks it
+        video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+        return;
+      }
+
+      const dialog = event.target.closest('.pdp-video-modal');
+      if (!dialog) return;
+      // Close on X or backdrop click (backdrop click targets the dialog itself)
+      if (event.target.closest('[data-pdp-video-close]') || event.target === dialog) close(dialog);
+    });
+
+    document.addEventListener('close', (event) => {
+      if (!event.target.classList?.contains('pdp-video-modal')) return;
+      event.target.querySelector('video')?.pause();
+      document.documentElement.classList.remove('pdp-video-open');
+    }, true);
+  })();
+</script>

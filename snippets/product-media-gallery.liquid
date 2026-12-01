@@ -21,6 +21,8 @@
   @param {boolean} [first_3d_model] - Enable AR/3D viewer
   @param {object} [spinning_block] - Spinning text overlay config
   @param {boolean} [preload_first_media] - Preload the first media as a high-priority resource
+  @param {string} [pdp_video_id] - TBG custom code: PDP video popup dialog id (blank = off)
+  @param {string} [pdp_video_thumb] - TBG custom code: PDP video thumbnail URL
 
   @example
   {% render 'product-media-gallery',
@@ -208,6 +210,11 @@
       </div>
     </div>
 
+    {% comment %} TBG custom code - PDP video popup wrapper {% endcomment %}
+    {%- if pdp_video_id != blank -%}
+      <div class="pdp-thumbs-wrap{% if gallery_layout == 'thumbnail' %} pdp-thumbs-wrap--{{ thumbnail_position }}{% endif %}">
+    {%- endif -%}
+
     {%- if media_count > 1 -%}
       {%- if gallery_layout != 'dots' -%}
         <scroll-shadow id="SliderThumbnails-{{ section_id }}-{{ product_id }}" class="product__thumbnails{% unless mobile_thumbnail %} with-dots{% endunless %}{% if gallery_layout == 'scroll' or gallery_layout == 'columns' %} lg:hidden{% endif %} product__thumbnails--{{ thumbnail_position }} grid items-center relative w-full">
@@ -271,6 +278,17 @@
           </template>
         </scroll-shadow>
       {%- endif -%}
+    {%- endif -%}
+
+    {% comment %} TBG custom code - PDP video popup trigger {% endcomment %}
+    {%- if pdp_video_id != blank -%}
+        <button type="button" class="pdp-video-trigger tbg-ab-video-gallery" data-pdp-video-open="{{ pdp_video_id }}" aria-haspopup="dialog" aria-label="{{ 'products.media.play_video' | t | escape }}">
+          {%- if pdp_video_thumb != blank -%}
+            <img class="pdp-video-trigger__img" src="{{ pdp_video_thumb }}" alt="" width="300" height="371" loading="lazy">
+          {%- endif -%}
+          <span class="pdp-video-trigger__icon">{%- render 'icon', icon: 'play' -%}</span>
+        </button>
+      </div>
     {%- endif -%}
 
     {%- if first_3d_model -%}
