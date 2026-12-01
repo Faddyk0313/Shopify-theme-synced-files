@@ -5090,7 +5090,8 @@ class VideoMedia extends DeferredMedia {
       return new Promise(async (resolve) => {
         const templateElement = this.querySelector('template');
         if (templateElement) {
-          templateElement.replaceWith(templateElement.content.firstElementChild.cloneNode(true));
+          // TBG custom code: importNode (not cloneNode) so Safari renders the media created from <template>
+          templateElement.replaceWith(document.importNode(templateElement.content.firstElementChild, true));
         }
         const muteVideo = this.hasAttribute('autoplay') || window.matchMedia('screen and (max-width: 1023px)').matches;
         const script = document.createElement('script');
@@ -5151,7 +5152,9 @@ class VideoMedia extends DeferredMedia {
       const templateElement = this.querySelector('template');
 
       if (templateElement) {
-        video = templateElement.content.firstElementChild.cloneNode(true);
+        // TBG custom code: importNode (not cloneNode). A <video> cloned from <template> content belongs to the
+        // template's inert document; Safari then plays its audio but never paints frames (grey box).
+        video = document.importNode(templateElement.content.firstElementChild, true);
         video.addEventListener('loadedmetadata', () => this.setLoadedState(), { once: true });
         templateElement.replaceWith(video);
       } else {
