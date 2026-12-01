@@ -135,7 +135,6 @@
       "blocks": {
         "heading_jpEARD": {
           "type": "heading",
-          "disabled": true,
           "settings": {
             "heading": "<em>YOUTH</em> RINKWEAR",
             "heading_size": "title-xl tracking-heading",
@@ -147,6 +146,7 @@
         },
         "image_mi3fWX": {
           "type": "image",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/CYBER_MONDAY_RINKWEAR.png",
             "image_width": "custom",
@@ -191,7 +191,7 @@
         "highlighted_scribble": "circle",
         "highlighted_reveal": false,
         "color_text": "#000000",
-        "color_background": "#000000",
+        "color_background": "#FFFFFF",
         "gradient_background": "",
         "color_highlight": "",
         "gradient_highlight": "",
