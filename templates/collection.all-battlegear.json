@@ -367,7 +367,6 @@
         "button_4nnMp6",
         "subheading_MeryXT"
       ],
-      "disabled": true,
       "name": "3.0 Banner to activate",
       "settings": {
         "transparent_header": true,
@@ -460,6 +459,7 @@
         "spacing_V4kLJM",
         "spacing_VJGQaM"
       ],
+      "disabled": true,
       "name": "Black Friday",
       "settings": {
         "transparent_header": true,
