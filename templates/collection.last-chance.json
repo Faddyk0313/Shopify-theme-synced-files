@@ -36,7 +36,6 @@
         "heading_4b4yGW",
         "subheading_iBeh8K"
       ],
-      "disabled": true,
       "custom_css": [
         "h1 {font-family: TITANFONT;}"
       ],
@@ -131,6 +130,7 @@
         "spacing_zNd869",
         "spacing_xyCf6L"
       ],
+      "disabled": true,
       "name": "TEASER PUCK",
       "settings": {
         "transparent_header": true,
