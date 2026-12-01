@@ -51,6 +51,40 @@
   }
 </style>
 
+{% comment %} TBG custom code - TEMP debug overlay: only with ?tbg_vdbg=1 (remove after iOS grey-video fix is confirmed) {% endcomment %}
+<script>
+  (() => {
+    const flags = new URLSearchParams(location.search).get('tbg_vdbg');
+    if (!flags) return;
+    // Optional experiments, comma separated: pos0 = drop our centering CSS, noclip = drop transform/overflow on ancestors
+    const css = [];
+    if (flags.includes('pos0')) css.push('.tbg-pdp-video-slide video-media > video:not(:fullscreen){position:static!important;height:100%!important;margin:0!important}');
+    if (flags.includes('noclip')) css.push('.product__media-container .slider,.tbg-pdp-video-slide{transform:none!important;overflow:visible!important}');
+    if (css.length) { const s = document.createElement('style'); s.textContent = css.join(''); document.head.appendChild(s); }
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;margin:0;padding:6px;font:11px/1.3 monospace;background:rgba(0,0,0,.85);color:#0f0;white-space:pre-wrap;pointer-events:none';
+    document.addEventListener('DOMContentLoaded', () => document.body.appendChild(box));
+    const log = [];
+    document.addEventListener('play', (e) => e.target.tagName === 'VIDEO' && log.push('play'), true);
+    document.addEventListener('playing', (e) => e.target.tagName === 'VIDEO' && log.push('playing'), true);
+    document.addEventListener('pause', (e) => e.target.tagName === 'VIDEO' && log.push('pause'), true);
+    document.addEventListener('volumechange', (e) => e.target.tagName === 'VIDEO' && log.push('vol:' + (e.target.muted ? 'muted' : 'sound')), true);
+    setInterval(() => {
+      const m = document.querySelector('.tbg-pdp-video-slide video-media');
+      const v = m && m.querySelector('video');
+      const cs = v && getComputedStyle(v);
+      const r = v && v.getBoundingClientRect();
+      box.textContent = [
+        'flags=' + flags + ' variant=' + document.documentElement.dataset.pdpVideo,
+        'media attrs: ' + (m ? [...m.attributes].map((a) => a.name).filter((n) => n !== 'class' && n !== 'aria-controls').join(' ') : 'none'),
+        v ? 'video: paused=' + v.paused + ' muted=' + v.muted + ' t=' + v.currentTime.toFixed(1) + ' ready=' + v.readyState + ' vw=' + v.videoWidth + 'x' + v.videoHeight : 'video: not inserted',
+        v ? 'css: op=' + cs.opacity + ' vis=' + cs.visibility + ' pos=' + cs.position + ' rect=' + Math.round(r.width) + 'x' + Math.round(r.height) + '@' + Math.round(r.top) : '',
+        'events: ' + log.slice(-8).join(' '),
+      ].join('\n');
+    }, 500);
+  })();
+</script>
+
 {% comment %} TBG custom code {% endcomment %}
 <script>
   if (!customElements.get('pdp-video-thumb')) {
@@ -104,7 +138,10 @@
         const video = media.querySelector('video');
         if (!video) return;
         video.muted = false;
-        video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+        // Fall back to muted ONLY when the browser blocks sound (NotAllowedError), not on other interruptions (AbortError etc.)
+        video.play().catch((err) => {
+          if (err && err.name === 'NotAllowedError') { video.muted = true; video.play().catch(() => {}); }
+        });
       }
     });
   }
