@@ -46,7 +46,7 @@
     {%- endif -%}
 
     <div class="product__media-container flex flex-col gap-4 
-      {%- if gallery_layout == 'thumbnail' %} items-start{% if thumbnail_position == 'beside' %}{% comment %} TBG custom Code {% endcomment %} lg:flex-row{% endif %}{% endif -%}"
+      {%- if gallery_layout == 'thumbnail' %} items-center{% if thumbnail_position == 'beside' %}{% comment %} TBG custom Code {% endcomment %} lg:flex-row{% endif %}{% endif -%}"
     >
       <slider-element id="SliderGallery-{{ section_id }}" class="slider slider--desktop slider--tablet block w-full h-full" selector=".product__media" tabindex="0">
         <div

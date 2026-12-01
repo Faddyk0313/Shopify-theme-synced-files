@@ -92,6 +92,15 @@
     #shopify-section-{{ section.id }} .fab__heading { font-size: min(var(--fab-heading-size), 4.6vw); }
     #shopify-section-{{ section.id }} .fab__card-title { font-size: min(var(--fab-title-size), 2vw); }
     #shopify-section-{{ section.id }} .fab__card { padding: clamp(14px, 1.4vw, 24px) clamp(18px, 1.8vw, 24px); }
+    /* TBG custom code: compact cards on desktop - icon inline with title, text below */
+    #shopify-section-{{ section.id }} .fab__card:has(.fab__card-icon) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; column-gap: var(--sp-3); row-gap: var(--sp-2); }
+    #shopify-section-{{ section.id }} .fab__card-icon { width: 40px; height: 40px; margin: 0; }
+    #shopify-section-{{ section.id }} .fab__card-text { grid-column: 1 / -1; font-size: 14px; }
+  }
+
+  /* TBG custom code: heading + video set the height, cards column fills exactly that (bottoms line up) */
+  @media screen and (min-width: 1280px) {
+    #shopify-section-{{ section.id }} .fab__cards { contain: size; }
     #shopify-section-{{ section.id }} .fab__play { width: 88px; height: 88px; }
     #shopify-section-{{ section.id }} .fab__play svg { width: 32px; height: 32px; }
   }
