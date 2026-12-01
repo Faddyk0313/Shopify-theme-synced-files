@@ -223,6 +223,7 @@
         "image_cwp4Bx",
         "image_3jXE6W"
       ],
+      "disabled": true,
       "name": "Slideshow - Custom",
       "settings": {
         "transparent_header": true,
@@ -447,7 +448,6 @@
         "spacing_dfDF44",
         "button_KwJkYG"
       ],
-      "disabled": true,
       "name": "TEASER PUCK",
       "settings": {
         "transparent_header": true,
