@@ -816,7 +816,6 @@
           "sr-cut-resistant-baselayer-3-0-black",
           "yth-cut-resistant-neck-guard-3-0-black",
           "yth-cut-resistant-neck-guard-3-0-white",
-          "yth-dryland-short-rl-vert",
           "yth-rink-rat-hoodie-neon-blue",
           "yth-cut-resistant-baselayer-3-0-royal",
           "yth-flying-pucks-tee-white",
@@ -824,7 +823,8 @@
           "sr-dryland-short-short-1",
           "yth-victory-tee-heather-gray",
           "sr-dryland-short-whiteout-camo",
-          "yth-cut-resistant-baselayer-3-0-red"
+          "yth-cut-resistant-baselayer-3-0-red",
+          "yth-dryland-short-rl-vert"
         ],
         "product_limit": 18,
         "columns": 5,
