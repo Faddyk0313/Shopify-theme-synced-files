@@ -53,6 +53,94 @@
       }
       if (++tbgTries < 400) setTimeout(tbgWaitForPosthog, 50);
     })();
+
+    // TBG custom code: experiment tracking (not sent in ?pdp_video preview mode).
+    //   PDP Video Played          once per video per page: placement (gallery|section), trigger, muted
+    //   PDP Video Progress        percent 25|50|75|100, once each per video per page
+    //   PDP Features Section Viewed  once per page, when >= 50% of the section's video box is on screen
+    (function () {
+      const queue = [];
+      let polling = false;
+      function flush() {
+        if (!(window.posthog && typeof window.posthog.capture === 'function')) return false;
+        while (queue.length) { const item = queue.shift(); try { window.posthog.capture(item[0], item[1]); } catch (e) {} }
+        return true;
+      }
+      function poll(tries) {
+        if (flush() || tries > 90) { polling = false; return; }
+        setTimeout(() => poll(tries + 1), 1000);
+      }
+      function send(name, props) {
+        queue.push([name, Object.assign({
+          page_type: 'product',
+          product_handle: {{ product.handle | json }},
+          pdp_video_variant: document.documentElement.dataset.pdpVideo || 'control'
+        }, props)]);
+        if (!flush() && !polling) { polling = true; poll(0); }
+      }
+
+      function placementOf(video) {
+        if (video.closest('.tbg-pdp-video-slide')) return 'gallery';
+        if (video.closest('.tbg-ab-video-section')) return 'section';
+        return null;
+      }
+
+      // Last explicit video trigger (gallery: outside thumbnail / mobile play icon, section: poster button)
+      let lastTrigger = null;
+      let lastTriggerAt = 0;
+      document.addEventListener('click', (e) => {
+        const t = e.target && e.target.closest && e.target.closest('.pdp-video-trigger, .tbg-ab-video-section .fab__poster');
+        if (!t) return;
+        lastTrigger = t.classList.contains('pdp-video-trigger') ? 'video_thumbnail' : 'section_poster';
+        lastTriggerAt = Date.now();
+      }, true);
+
+      const played = new WeakSet();
+      const progress = new WeakMap();
+
+      // Media events don't bubble: listen in the capture phase so swapped-in <video> elements are covered too
+      document.addEventListener('play', (e) => {
+        const video = e.target;
+        const placement = video instanceof HTMLVideoElement ? placementOf(video) : null;
+        if (!placement || played.has(video)) return;
+        played.add(video);
+        const recent = Date.now() - lastTriggerAt < 3000;
+        send('PDP Video Played', {
+          placement,
+          trigger: recent && lastTrigger ? lastTrigger : (placement === 'gallery' ? 'gallery_slide' : 'video_controls'),
+          muted: video.muted,
+          video_duration: Math.round(video.duration) || null
+        });
+      }, true);
+
+      document.addEventListener('timeupdate', (e) => {
+        const video = e.target;
+        if (!(video instanceof HTMLVideoElement) || !played.has(video) || !video.duration) return;
+        const placement = placementOf(video);
+        if (!placement) return;
+        const done = progress.get(video) || new Set();
+        progress.set(video, done);
+        const pct = (video.currentTime / video.duration) * 100;
+        [25, 50, 75, 100].forEach((mark) => {
+          if (done.has(mark) || pct < (mark === 100 ? 98 : mark)) return;
+          done.add(mark);
+          send('PDP Video Progress', { placement, percent: mark, muted: video.muted, video_duration: Math.round(video.duration) });
+        });
+      }, true);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // Watch the section's video box (the section itself can be taller than 2 screens on mobile, so 50% of it never shows)
+        const section = document.querySelector('.tbg-ab-video-section .fab__video') || document.querySelector('.tbg-ab-video-section');
+        if (!section || !('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((en) => en.isIntersecting)) return;
+          io.disconnect();
+          send('PDP Features Section Viewed', {});
+        }, { threshold: 0.5 });
+        // display:none (control / gallery variant) never intersects, so only visible sections fire
+        io.observe(section);
+      });
+    })();
   }
   {%- endif %}
   {%- endif %}
