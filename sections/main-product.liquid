@@ -354,50 +354,12 @@
           {%- if section.settings.show_breadcrumb -%}
             {%- render 'product-breadcrumb', product: product, mobileOnly: true -%}
           {%- endif -%}
-          {% comment %} TBG custom code - PDP video popup {% endcomment %}
+          {% comment %} TBG custom code - PDP video thumbnail (outside thumbnail slider) {% endcomment %}
           {%- liquid
-            assign pdp_video_id = ''
-            assign pdp_video_src = ''
-            assign pdp_video_thumb = ''
-            assign pdp_video_poster = ''
-            if section.settings.pdp_video_enable
-              assign pdp_video = section.settings.pdp_video
-              if pdp_video != blank
-                # Shopify-transcoded mp4 (faststart) <= 720p starts fastest
-                assign pdp_best_h = 0
-                for source in pdp_video.sources
-                  if source.format == 'mp4' and source.height <= 720 and source.height > pdp_best_h
-                    assign pdp_video_src = source.url
-                    assign pdp_best_h = source.height
-                  endif
-                endfor
-                if pdp_video_src == ''
-                  for source in pdp_video.sources
-                    if source.format == 'mp4'
-                      assign pdp_video_src = source.url
-                      break
-                    endif
-                  endfor
-                endif
-                if pdp_video.preview_image
-                  assign pdp_video_poster = pdp_video.preview_image | image_url: width: 1280
-                endif
-              endif
-              if pdp_video_src == ''
-                assign pdp_video_src = section.settings.pdp_video_url | strip
-              endif
-
-              if section.settings.pdp_video_thumbnail != blank
-                assign pdp_video_thumb = section.settings.pdp_video_thumbnail | image_url: width: 300
-              elsif pdp_video.preview_image
-                assign pdp_video_thumb = pdp_video.preview_image | image_url: width: 300
-              else
-                assign pdp_video_thumb = 'https://cdn.shopify.com/s/files/1/0635/2401/2210/files/PDP_THUMBNAIL.png?v=1796112104&width=300'
-              endif
-
-              if pdp_video_src != ''
-                assign pdp_video_id = 'PdpVideo-' | append: section.id
-              endif
+            if section.settings.pdp_video_thumbnail != blank
+              assign pdp_video_thumb = section.settings.pdp_video_thumbnail | image_url: width: 300
+            else
+              assign pdp_video_thumb = 'https://cdn.shopify.com/s/files/1/0635/2401/2210/files/PDP_THUMBNAIL.png?v=1796112104&width=300'
             endif
           -%}
           {% comment %} TBG custom Code {% endcomment %}
@@ -418,13 +380,13 @@
             enable_video_looping: section.settings.enable_video_looping,
             first_3d_model: first_3d_model,
             product_form_id: product_form_id,
-            pdp_video_id: pdp_video_id,
+            pdp_video_enable: section.settings.pdp_video_enable,
             pdp_video_thumb: pdp_video_thumb
           -%}
 
-          {% comment %} TBG custom code - PDP video popup (outside media-gallery so variant re-render won't kill playback) {% endcomment %}
-          {%- if pdp_video_id != '' -%}
-            {%- render 'pdp-video-modal', id: pdp_video_id, video_src: pdp_video_src, poster: pdp_video_poster -%}
+          {% comment %} TBG custom code - PDP video thumbnail styles + behavior {% endcomment %}
+          {%- if section.settings.pdp_video_enable -%}
+            {%- render 'pdp-video-thumb' -%}
           {%- endif -%}
 
           {%- liquid
@@ -3010,33 +2972,20 @@
     },
     {
       "type": "header",
-      "content": "Video popup (TBG custom)"
+      "content": "Gallery video thumbnail (TBG custom)"
     },
     {
       "type": "checkbox",
       "id": "pdp_video_enable",
       "default": true,
-      "label": "Show video popup button",
-      "info": "Video thumbnail below gallery thumbnails (desktop) / play icon after dots (mobile). Opens video in a popup."
-    },
-    {
-      "type": "video",
-      "id": "pdp_video",
-      "label": "Video",
-      "info": "Recommended. Shopify serves an optimized version that starts faster. Overrides Video URL."
-    },
-    {
-      "type": "text",
-      "id": "pdp_video_url",
-      "label": "Video URL",
-      "default": "https://cdn.shopify.com/videos/c/o/v/fc6df73c3f0e44b3aed9fae521ce1e87.mp4",
-      "info": "Used when no video is selected above. mp4 link from Content > Files."
+      "label": "Show video thumbnail outside thumbnail slider",
+      "info": "Last product video stays in the gallery (shown last) but its thumbnail moves below the thumbnails (desktop) / becomes a play icon after the dots (mobile)."
     },
     {
       "type": "image_picker",
       "id": "pdp_video_thumbnail",
       "label": "Thumbnail",
-      "info": "Portrait image, ~1156x1428. Defaults to the video preview or the current PDP thumbnail."
+      "info": "Portrait image, ~1156x1428. Defaults to the current PDP thumbnail."
     },
     {
       "type": "header",

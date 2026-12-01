@@ -336,8 +336,6 @@
         "enable_video_autoplay": true,
         "enable_video_looping": true,
         "pdp_video_enable": true,
-        "pdp_video": "shopify://files/videos/Titan Battlegear Elevate 3.0 | Cut-Resistant Hockey Baselayer – Features & Technology 720P.mp4",
-        "pdp_video_url": "https://cdn.shopify.com/videos/c/o/v/fc6df73c3f0e44b3aed9fae521ce1e87.mp4",
         "pdp_video_thumbnail": "shopify://shop_images/PDP_THUMBNAIL.png",
         "mobile_layout": "full_width",
         "image_ratio_mobile": "adapt_first",

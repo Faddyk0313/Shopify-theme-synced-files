@@ -21,8 +21,8 @@
   @param {boolean} [first_3d_model] - Enable AR/3D viewer
   @param {object} [spinning_block] - Spinning text overlay config
   @param {boolean} [preload_first_media] - Preload the first media as a high-priority resource
-  @param {string} [pdp_video_id] - TBG custom code: PDP video popup dialog id (blank = off)
-  @param {string} [pdp_video_thumb] - TBG custom code: PDP video thumbnail URL
+  @param {boolean} [pdp_video_enable] - TBG custom code: last product video gets its own thumbnail button outside the thumbnail slider
+  @param {string} [pdp_video_thumb] - TBG custom code: thumbnail URL for that button
 
   @example
   {% render 'product-media-gallery',
@@ -43,6 +43,18 @@
   
   assign product_variant = product.selected_or_first_available_variant
   assign featured_media = product_variant.featured_media | default: product.featured_media
+
+  # TBG custom code: PDP video = last video media (not featured). Shown in slider, excluded from thumbnails/dots.
+  assign pdp_video_media = nil
+  if pdp_video_enable
+    for m in product.media
+      if m.media_type == 'video' or m.media_type == 'external_video'
+        if m.id != featured_media.id
+          assign pdp_video_media = m
+        endif
+      endif
+    endfor
+  endif
 
   # Default preload to true so existing callers (main-product, featured-product) keep their LCP-priority behavior. Quick-view modal explicitly passes false.
   unless preload_first_media == false
@@ -170,6 +182,8 @@
 
           {%- for media in product.media -%}
             {%- if media.id != featured_media.id -%}
+              {%- comment -%} TBG custom code: PDP video rendered last (below) so dot indexes stay aligned {%- endcomment -%}
+              {%- if pdp_video_media and media.id == pdp_video_media.id -%}{%- continue -%}{%- endif -%}
               {%- render 'product-media',
                 product: product,
                 product_id: product_id,
@@ -191,6 +205,30 @@
               -%}
             {%- endif -%}
           {%- endfor -%}
+
+          {% comment %} TBG custom code - PDP video slide (always last) {% endcomment %}
+          {%- if pdp_video_media -%}
+            {%- render 'product-media',
+              product: product,
+              product_id: product_id,
+              section_id: section_id,
+              product_variant: product_variant,
+              media: pdp_video_media,
+              featured_media: featured_media,
+              variant_images: variant_images,
+              hide_variants: hide_variants,
+              gallery_layout: gallery_layout,
+              image_zoom: image_zoom,
+              image_fill: image_fill,
+              image_ratio: image_ratio,
+              image_ratio_mobile: image_ratio_mobile,
+              preload: false,
+              sizes: sizes,
+              autoplay: enable_video_autoplay,
+              loop: enable_video_looping,
+              class: 'tbg-pdp-video-slide tbg-ab-video-gallery'
+            -%}
+          {%- endif -%}
         </div>
       </slider-element>
 
@@ -211,7 +249,7 @@
     </div>
 
     {% comment %} TBG custom code - PDP video popup wrapper {% endcomment %}
-    {%- if pdp_video_id != blank -%}
+    {%- if pdp_video_media -%}
       <div class="pdp-thumbs-wrap{% if gallery_layout == 'thumbnail' %} pdp-thumbs-wrap--{{ thumbnail_position }}{% endif %}">
     {%- endif -%}
 
@@ -236,6 +274,8 @@
             {%- endif -%}
     
             {%- for media in product.media -%}
+              {%- comment -%} TBG custom code: PDP video thumb lives outside the slider {%- endcomment -%}
+              {%- if pdp_video_media and media.id == pdp_video_media.id -%}{%- continue -%}{%- endif -%}
               {%- if media.id != featured_media.id -%}
                 {%- render 'product-thumbnail',
                   product: product,
@@ -280,14 +320,16 @@
       {%- endif -%}
     {%- endif -%}
 
-    {% comment %} TBG custom code - PDP video popup trigger {% endcomment %}
-    {%- if pdp_video_id != blank -%}
-        <button type="button" class="pdp-video-trigger tbg-ab-video-gallery" data-pdp-video-open="{{ pdp_video_id }}" aria-haspopup="dialog" aria-label="{{ 'products.media.play_video' | t | escape }}">
-          {%- if pdp_video_thumb != blank -%}
-            <img class="pdp-video-trigger__img" src="{{ pdp_video_thumb }}" alt="" width="300" height="371" loading="lazy">
-          {%- endif -%}
-          <span class="pdp-video-trigger__icon">{%- render 'icon', icon: 'play' -%}</span>
-        </button>
+    {% comment %} TBG custom code - PDP video thumbnail (outside thumbnail slider); scrolls gallery to the video slide {% endcomment %}
+    {%- if pdp_video_media -%}
+        <pdp-video-thumb class="tbg-ab-video-gallery" data-media-id="{{ pdp_video_media.id }}">
+          <button type="button" class="pdp-video-trigger" aria-current="false" aria-label="{{ 'products.media.play_video' | t | escape }}">
+            {%- if pdp_video_thumb != blank -%}
+              <img class="pdp-video-trigger__img" src="{{ pdp_video_thumb }}" alt="" width="300" height="371" loading="lazy">
+            {%- endif -%}
+            <span class="pdp-video-trigger__icon">{%- render 'icon', icon: 'play' -%}</span>
+          </button>
+        </pdp-video-thumb>
       </div>
     {%- endif -%}
 

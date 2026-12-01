@@ -2,7 +2,7 @@
   TBG custom code
   PostHog experiment "video-in-pdp". Rendered in <head> on product pages.
   CSS hides both new UIs by default (control). Variant just sets <html data-pdp-video> to turn its CSS back on:
-    video-in-gallery      -> .tbg-ab-video-gallery (gallery video button)
+    video-in-gallery      -> .tbg-ab-video-gallery (gallery video slide + its thumbnail)
     videos-in-new-section -> .tbg-ab-video-section (Features and benefits section)
 {%- enddoc -%}
 
@@ -26,7 +26,6 @@
       const variant = posthog.getFeatureFlag('video-in-pdp');
       if (variant === 'video-in-gallery' || variant === 'videos-in-new-section') {
         document.documentElement.dataset.pdpVideo = variant;
-        document.dispatchEvent(new CustomEvent('tbg:pdp-video'));
       }
     });
   });

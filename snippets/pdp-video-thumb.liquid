@@ -1,0 +1,95 @@
+{%- doc -%}
+  TBG custom code
+  PDP video thumbnail that lives outside the thumbnail slider.
+  The video itself is a normal gallery slide (rendered last, class .tbg-pdp-video-slide) and is
+  excluded from the thumbnails/dots. <pdp-video-thumb> scrolls the gallery to that slide and
+  shows the active state when the slide is current.
+  Desktop: portrait thumbnail below the thumbnails. Mobile: play icon after the dots.
+{%- enddoc -%}
+
+{% comment %} TBG custom code {% endcomment %}
+<style>
+  .pdp-thumbs-wrap { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); }
+  .pdp-thumbs-wrap > .product__thumbnails.with-dots { width: auto; }
+  pdp-video-thumb { display: block; flex: 0 0 auto; }
+  .pdp-video-trigger { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; color: rgb(var(--color-foreground)); }
+  .pdp-video-trigger__icon { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .pdp-video-trigger__icon svg { width: 12px; height: 12px; }
+
+  /* Video slide: fit the whole video, no cropping */
+  .tbg-pdp-video-slide video-media > :is(video, img) { object-fit: contain !important; }
+
+  @media screen and (max-width: 1023px) {
+    .pdp-video-trigger { width: var(--sp-6); height: var(--sp-6); border-radius: 50%; transition: box-shadow var(--animation-primary); }
+    .pdp-video-trigger__img { display: none; }
+    /* Active = ring, like the current dot */
+    .pdp-video-trigger[aria-current=true] { box-shadow: inset 0 0 0 2px rgb(var(--color-foreground)); }
+    .pdp-video-trigger[aria-current=true] .pdp-video-trigger__icon svg { width: 9px; height: 9px; margin-inline-start: 1px; }
+  }
+
+  @media screen and (min-width: 1024px) {
+    .pdp-thumbs-wrap { justify-content: flex-start; gap: var(--sp-4); }
+    .pdp-thumbs-wrap--beside { order: -1; flex-direction: column; align-items: stretch; flex-shrink: 0; width: var(--sp-28); }
+    .pdp-thumbs-wrap--beside > .product__thumbnails { width: 100%; }
+    .pdp-video-trigger { width: var(--sp-23); overflow: hidden; }
+    .pdp-thumbs-wrap--beside :is(pdp-video-thumb, .pdp-video-trigger) { width: 100%; }
+    [data-rounded-block=round] .pdp-video-trigger,
+    [data-rounded-block=round] .pdp-video-trigger::after { border-radius: var(--sp-2d5); }
+    .pdp-video-trigger__img { display: block; width: 100%; height: auto; aspect-ratio: 1156 / 1428; object-fit: cover; }
+    .pdp-video-trigger__icon { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; color: #fff; background: rgb(0 0 0 / .55); transition: transform var(--animation-short); }
+    .pdp-video-trigger__icon svg { width: 16px; height: 16px; margin-inline-start: 3px; }
+    .pdp-video-trigger:hover .pdp-video-trigger__icon { transform: scale(1.1); }
+    /* Active = same ring as theme thumbnails */
+    .pdp-video-trigger::after { content: ''; position: absolute; inset: 0; pointer-events: none; transition: box-shadow var(--animation-fast); }
+    .pdp-video-trigger[aria-current=true]::after { box-shadow: inset 0 0 0 2px rgb(var(--color-foreground)); }
+  }
+</style>
+
+{% comment %} TBG custom code {% endcomment %}
+<script>
+  if (!customElements.get('pdp-video-thumb')) {
+    customElements.define('pdp-video-thumb', class extends HTMLElement {
+      connectedCallback() {
+        this.gallery = this.closest('media-gallery');
+        this.slider = this.gallery?.querySelector('slider-element');
+        this.button = this.querySelector('button');
+        if (!this.slider || !this.button) return;
+
+        this.onClick = this.onClick.bind(this);
+        this.onChange = this.onChange.bind(this);
+        this.button.addEventListener('click', this.onClick);
+        this.slider.addEventListener('slider:change', this.onChange);
+      }
+
+      disconnectedCallback() {
+        this.button?.removeEventListener('click', this.onClick);
+        this.slider?.removeEventListener('slider:change', this.onChange);
+      }
+
+      isVideo(el) {
+        return el?.getAttribute('data-media-id') === this.dataset.mediaId;
+      }
+
+      setActive(active) {
+        this.button.setAttribute('aria-current', active ? 'true' : 'false');
+      }
+
+      // Slider moved (swipe, arrows, dots): highlight when the video slide is current
+      onChange(event) {
+        this.setActive(this.isVideo(event.detail.currentElement));
+      }
+
+      // Act like a thumbnail: scroll the gallery to the video slide
+      onClick(event) {
+        event.preventDefault();
+        this.slider.init?.();
+        const index = this.slider.itemsToShow.findIndex((el) => this.isVideo(el));
+        if (index < 0) return;
+
+        this.slider.select(index + 1);
+        this.gallery.querySelectorAll('media-dots [aria-current="true"]').forEach((dot) => dot.setAttribute('aria-current', 'false'));
+        this.setActive(true);
+      }
+    });
+  }
+</script>
