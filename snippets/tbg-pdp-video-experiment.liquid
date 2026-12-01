@@ -10,6 +10,8 @@
 <style>
   html:not([data-pdp-video~="video-in-gallery"]) .tbg-ab-video-gallery,
   html:not([data-pdp-video~="videos-in-new-section"]) .tbg-ab-video-section { display: none !important; }
+  /* TBG custom code: hide "3.0 tech specs" banner (image-with-text-overlay) for videos-in-new-section only */
+  html[data-pdp-video="videos-in-new-section"] [id$="__image_with_text_overlay_ztgAhb"] { display: none !important; }
 </style>
 
 {% comment %} TBG custom code {% endcomment %}

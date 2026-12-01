@@ -86,7 +86,12 @@
       row-gap: var(--sp-10);
     }
     #shopify-section-{{ section.id }} .fab__intro { text-align: start; }
-    #shopify-section-{{ section.id }} .fab__video { align-self: end; }
+    /* TBG custom code: video sits right under intro (no stretch gap when cards column is taller) */
+    #shopify-section-{{ section.id }} .fab__video { align-self: start; }
+    /* TBG custom code: scale down on laptop widths so cards column stays close to intro + video height */
+    #shopify-section-{{ section.id }} .fab__heading { font-size: min(var(--fab-heading-size), 4.6vw); }
+    #shopify-section-{{ section.id }} .fab__card-title { font-size: min(var(--fab-title-size), 2vw); }
+    #shopify-section-{{ section.id }} .fab__card { padding: clamp(14px, 1.4vw, 24px) clamp(18px, 1.8vw, 24px); }
     #shopify-section-{{ section.id }} .fab__play { width: 88px; height: 88px; }
     #shopify-section-{{ section.id }} .fab__play svg { width: 32px; height: 32px; }
   }
