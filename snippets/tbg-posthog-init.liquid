@@ -117,14 +117,15 @@
 <script>
   // TBG custom code: mark Titan team browsers as internal, so PostHog's "Filter out internal and test users" drops them.
   // How a browser gets marked (remembered in localStorage, re-applied on every page so it survives logout/posthog.reset):
-  //   1. Team link: any page with ?tbg_team=battlecrew (shows a short confirmation, then removes the param from the URL)
+  //   1. Team link: any page with ?tbg_team=titaninternal (shows a short confirmation, then removes the param from the URL)
   //   2. Logged in with an @titanbattlegear.com customer account
   (function () {
     var KEY = 'tbg_internal';
     var fromLink = false;
     try {
       var params = new URLSearchParams(location.search);
-      if (params.get('tbg_team') === 'battlecrew') {
+      // TBG custom code: team link value
+      if (params.get('tbg_team') === 'titaninternal') {
         fromLink = true;
         localStorage.setItem(KEY, '1');
         params.delete('tbg_team');
