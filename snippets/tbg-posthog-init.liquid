@@ -14,6 +14,15 @@
   if template.name == 'product' and tbg_ph_early_templates contains template.suffix and request.design_mode == false
     assign tbg_ph_early = true
   endif
+
+  # TBG custom code: logged-in staff (@titanbattlegear.com) count as internal. Only a true/false flag reaches the page, never the email.
+  assign tbg_is_internal = false
+  if customer and customer.email != blank
+    assign tbg_email_domain = customer.email | downcase | split: '@' | last
+    if tbg_email_domain == 'titanbattlegear.com'
+      assign tbg_is_internal = true
+    endif
+  endif
 -%}
 
 {%- if tbg_ph_early -%}
@@ -102,4 +111,50 @@
   // TBG custom code: video-in-pdp experiment template, start PostHog now instead of after window load
   window.tbgLoadPosthog();
   {%- endif %}
+</script>
+
+{% comment %} TBG custom code {% endcomment %}
+<script>
+  // TBG custom code: mark Titan team browsers as internal, so PostHog's "Filter out internal and test users" drops them.
+  // How a browser gets marked (remembered in localStorage, re-applied on every page so it survives logout/posthog.reset):
+  //   1. Team link: any page with ?tbg_team=battlecrew (shows a short confirmation, then removes the param from the URL)
+  //   2. Logged in with an @titanbattlegear.com customer account
+  (function () {
+    var KEY = 'tbg_internal';
+    var fromLink = false;
+    try {
+      var params = new URLSearchParams(location.search);
+      if (params.get('tbg_team') === 'battlecrew') {
+        fromLink = true;
+        localStorage.setItem(KEY, '1');
+        params.delete('tbg_team');
+        var qs = params.toString();
+        history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      }
+      {%- if tbg_is_internal %}
+      localStorage.setItem(KEY, '1');
+      {%- endif %}
+      if (localStorage.getItem(KEY) !== '1' && !fromLink) return;
+    } catch (e) {
+      if (!fromLink) return;
+    }
+
+    // Start PostHog now (only for marked browsers) and tag the person: "Internal / Test users" cohort
+    if (window.tbgLoadPosthog) window.tbgLoadPosthog();
+    try { window.posthog.setPersonProperties({ $internal_or_test_user: true }); } catch (e) {}
+
+    if (!fromLink) return;
+    function showToast() {
+      var el = document.createElement('div');
+      el.setAttribute('role', 'status');
+      el.textContent = '✓ Done! This browser is marked as Titan team. Your visits won’t count in our analytics.';
+      el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;max-width:calc(100vw - 32px);'
+        + 'padding:14px 20px;border-radius:10px;background:#111;color:#fff;font:500 15px/1.4 system-ui,-apple-system,sans-serif;'
+        + 'box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:center;transition:opacity .4s;';
+      document.body.appendChild(el);
+      setTimeout(function () { el.style.opacity = '0'; }, 6000);
+      setTimeout(function () { el.remove(); }, 6500);
+    }
+    if (document.body) showToast(); else document.addEventListener('DOMContentLoaded', showToast);
+  })();
 </script>
