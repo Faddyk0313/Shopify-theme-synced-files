@@ -87,17 +87,17 @@
   </style>
 
   {% if section.settings.section_version == 'first' %}
-    {% assign custom_links = 'https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-bauer-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-ccm-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-warroad-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-shock-doctor-hockey-neck-guards'
+    {% assign custom_links = 'https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-bauer-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-ccm-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-shock-doctor-hockey-neck-guards'
       | split: ','
     %}
   {% elsif section.settings.section_version == 'second' %}
-    {% assign custom_links = 'https://www.titanbattlegear.com,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-bauer-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-ccm-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-warroad-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-shock-doctor-hockey-neck-guards'
+    {% assign custom_links = 'https://www.titanbattlegear.com,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-bauer-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-ccm-hockey-neck-guards,https://www.titanbattlegear.com/blogs/hockey-safety/titan-battlegear-vs-shock-doctor-hockey-neck-guards'
       | split: ','
     %}
     <style>
       @media (min-width: 1023px) {
         #shopify-section-{{ section.id }} .multicolumn {
-          grid-template-columns: repeat(5, 1fr) !important;
+          grid-template-columns: repeat(4, 1fr) !important;
         }
         #shopify-section-{{ section.id }} .multicolumn-card > .grid {
           border-radius: 20px;
