@@ -177,6 +177,36 @@
         "profile_P3wJDg": {
           "type": "profile",
           "settings": {
+            "image": "shopify://shop_images/titanSAMMY.png",
+            "heading": "SAMMY NELSON",
+            "text": "<p><strong>University of Notre Dame</strong><br/>A native of Maple Grove, Minnesota, Sammy Nelson is a forward for the University of Notre Dame Fighting Irish, competing in the Big Ten Conference. Before making the transition to college hockey, Nelson spent two seasons with USA Hockey’s National Team Development Program (NTDP), establishing himself as one of the program’s productive offensive players and a highly regarded prospect in his age group.<br/><br/>During his final NTDP season in 2025–26, Nelson recorded 20 goals and 25 assists for 45 points in 51 games with the U18 team. His performance earned him a spot in the 2026 Chipotle All-American Game. He also represented the United States internationally, competing in multiple Five Nations tournaments and the 2026 IIHF U18 Men’s World Championship.<br/><br/>Standing 6-foot-2, Nelson combines size and offensive ability with a strong presence on the ice. In his freshman season at Notre Dame, he has continued to make an impact, recording seven points in his first 16 games. In November 2026, he was also named to Team USA’s preliminary roster for the 2027 IIHF World Junior Championship.<br/><br/>A 2027 NHL Draft-eligible prospect, Nelson represents the next generation of American hockey talent. His progression from the NTDP to NCAA Division I hockey and the national junior team selection process reflects his continued development and commitment to competing at the highest levels of the sport.<br/><br/>Nelson joins a growing group of elite athletes partnering with Titan BattleGear, including Chase Reid and other NTDP athletes like Sam Pandolfo, Ben Geiger and Braden Horton. Together, they are helping champion a greater commitment to player protection and hockey safety while continuing to compete at the highest levels of the sport.</p>",
+            "color_text": "#ffffff",
+            "color_background": "#171717"
+          }
+        },
+        "profile_EARNgR": {
+          "type": "profile",
+          "settings": {
+            "image": "shopify://shop_images/titanWILL.png",
+            "heading": "WILL LoSAURO",
+            "text": "<p><strong>U.S. National Team Development Program.<br/></strong>A native of Ridgewood, New Jersey, Will LoSauro is a left-shot forward competing with USA Hockey’s National Team Development Program (NTDP). Before earning his place in the national development program, LoSauro played for the New Jersey Avalanche 16U program, continuing his development among some of the top young hockey players in the country.<br/><br/>As a member of the NTDP’s 2026–27 Under-17 team, LoSauro is competing against elite junior and international talent while continuing to develop his game at one of the highest levels of youth hockey in the United States. His selection to the program reflects his progression through the competitive American hockey development system.<br/><br/>Born in 2010, LoSauro is eligible for the 2028 NHL Draft and represents the next generation of American hockey players working toward the highest levels of the sport.<br/><br/>LoSauro joins a growing community of elite young hockey players partnering with Titan BattleGear, including Chase Reid and other NTDP athletes like Sam Pandolfo, Ben Geiger and Braden Horton. Together, they are helping advance a new standard for player protection, comfort and performance.<br/><br/>Through his partnership with Titan, LoSauro is part of a community of athletes committed to competing at the highest level while helping move the game forward through a greater focus on player protection and hockey safety.</p>",
+            "color_text": "#ffffff",
+            "color_background": "#171717"
+          }
+        },
+        "profile_WVLi74": {
+          "type": "profile",
+          "settings": {
+            "image": "shopify://shop_images/titanDREW.png",
+            "heading": "DREW DALEY",
+            "text": "<p><strong>U.S. National Team Development Program.<br/></strong>A native of Lake View, New York, Drew Daley is a right-shot defenseman competing with USA Hockey’s National Team Development Program (NTDP). Before joining the program, Daley played at Shattuck-St. Mary’s, where he helped lead the Boys Prep team to an unprecedented fourth consecutive USA Hockey National Championship in 2026. His performance earned him All-Tournament Team honors, recognizing his contributions during the championship run.<br/><br/>Daley has demonstrated an impressive ability to contribute offensively from the blue line while maintaining a strong presence in his own end. During his 2025–26 season at Shattuck-St. Mary’s, he recorded 37 points in 54 games, showcasing his ability to contribute to the offense as a defenseman.<br/><br/>Now competing against some of the country’s top junior and international talent, Daley is continuing to develop his game as a member of the NTDP’s Under-17 team. Eligible for the 2028 NHL Draft, he represents an exciting part of the next generation of American hockey talent.<br/><br/>Daley joins a growing group of elite young athletes partnering with Titan BattleGear, including Chase Reid and other NTDP athletes like Sam Pandolfo, Ben Geiger and Braden Horton. Together, they are helping lead a new generation of players who recognize that protection, comfort and performance should go hand in hand.<br/><br/>Through his partnership with Titan, Daley represents the importance of advancing hockey safety while continuing to compete, develop and lead both on the ice and in the locker room.</p>",
+            "color_text": "#ffffff",
+            "color_background": "#171717"
+          }
+        },
+        "profile_hFmkQ9": {
+          "type": "profile",
+          "settings": {
             "image": "shopify://shop_images/BRADEN_HORTON_ORGANIC.png",
             "heading": "BRADEN HORTON",
             "text": "<p><strong>Forward | Souderton, Pennsylvania | NTDP U18 Team</strong> A relentless competitor with a physical edge and an instinct for making an impact, Braden Horton is bringing his hard-nosed style of play to the U.S. National Under-18 Team. The Souderton, Pennsylvania native stands 6-foot-2 and plays with the energy and determination that make him a difficult opponent to contain. Whether battling along the boards, driving the net or creating opportunities off the rush, Horton consistently looks to make his presence felt and give his team an advantage.<br/><br/>Horton combines his physical approach with an ability to contribute offensively. He is particularly effective in the corners and along the cycle, using his strength and puck protection to create space for himself and his teammates. His willingness to engage in battles, finish checks and play with pace makes him an impactful presence across the ice. After developing with Shattuck-St. Mary’s, Horton earned a place in USA Hockey’s National Team Development Program, where he continues to compete against the country’s top prospects. He is committed to Penn State University.<br/><br/>Horton’s competitive mentality and willingness to put himself on the line for his teammates make him a natural fit with Titan BattleGear. Built for players who bring intensity and commitment to every shift, Titan shares his belief that preparation and protection are essential parts of the game. Horton joins fellow NTDP standouts Ben Geiger and Sam Pandolfo, alongside James Hagens and Chase Reid, in leading the charge on the ice and in the locker room. Together, they are helping shape a new generation of hockey leaders who put performance, protection and their teammates first.</p>",
@@ -209,6 +239,9 @@
         "profile_G9pM8B",
         "profile_ggCVhb",
         "profile_P3wJDg",
+        "profile_EARNgR",
+        "profile_WVLi74",
+        "profile_hFmkQ9",
         "profile_EVeVbn",
         "profile_mGxgRH"
       ],
