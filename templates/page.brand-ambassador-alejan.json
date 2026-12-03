@@ -157,7 +157,7 @@
         "profile_G9pM8B": {
           "type": "profile",
           "settings": {
-            "image": "shopify://shop_images/james_hagens_titan_ambassador.png",
+            "image": "shopify://shop_images/James_Hagens_Black_Baselayer_small_format.jpg",
             "heading": "JAMES HAGENS",
             "text": "<p>At Titan BattleGear, we align with athletes who define the next era of hockey. <strong>James Hagens</strong> is one of them.</p><p>Now officially drafted by the <strong>Boston Bruins</strong>, Hagens has already transitioned from elite prospect to proven winner on the biggest stages in the sport. His selection by one of the NHL’s most storied franchises was the natural next step for a player who has consistently delivered under pressure, against top competition, and on the international stage.</p><p>Before turning pro, Hagens built one of the most dominant junior resumes in recent history. After developing through the <strong>USA Hockey National Team Development Program</strong>, he announced himself globally at the <strong>IIHF U18 World Championship</strong>, where he recorded 22 points in seven games. That performance shattered a long standing tournament scoring record and cemented his reputation as a generational offensive talent.</p><p>Hagens followed that up with a gold medal run at the World Juniors, centering the top line for <strong>Team USA</strong>. Competing against the best young players in the world, he played a central role in Team USA’s championship run, combining elite playmaking, pace, and composure in the highest pressure moments the tournament offers.</p><p>Those traits are exactly why James Hagens is Titan BattleGear’s premier athlete. His game is built on speed, deception, edge work, and relentless compete level. That demands equipment that does not compromise protection, comfort, or performance. Titan exists to meet that standard. When Hagens steps on the ice wearing Titan, it is a direct reflection of our mission to engineer the safest, most advanced protective apparel in hockey.</p><p>James Hagens represents the future of the game.<br/><br/>Titan BattleGear exists to protect it.</p><p>Together, we conquer.</p>",
             "color_text": "#ffffff",
@@ -247,8 +247,8 @@
       ],
       "name": "t:sections.portfolio.name",
       "settings": {
-        "columns": 3,
-        "carousel_on_desktop": true,
+        "columns": 4,
+        "carousel_on_desktop": false,
         "layout": "default",
         "image_ratio": "portrait",
         "image_ratio_mobile": "portrait",
