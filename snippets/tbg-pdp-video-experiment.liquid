@@ -1,11 +1,12 @@
 {%- doc -%}
   TBG custom code
-  PostHog experiment "video-in-pdp". Rendered in <head> on product pages.
+  PostHog experiment "video-in-pdp-gallery" (relaunch of "video-in-pdp", 7 Dec 2026: the new-section variant was dropped).
+  Rendered in <head> on product pages.
   CSS hides both new UIs by default (control) on every product page.
   Flag check (= experiment exposure) runs ONLY on templates in TBG_TEST_TEMPLATES, so other PDPs are never enrolled/tracked.
   Variant just sets <html data-pdp-video> to turn its CSS back on:
     video-in-gallery      -> .tbg-ab-video-gallery (gallery video slide + its thumbnail)
-    videos-in-new-section -> .tbg-ab-video-section (Features and benefits section)
+    videos-in-new-section -> .tbg-ab-video-section (Features and benefits section). No longer served by the flag; still previewable with ?pdp_video=videos-in-new-section
 {%- enddoc -%}
 
 {% comment %} TBG custom code {% endcomment %}
@@ -44,8 +45,8 @@
       const ph = window.posthog;
       if (ph && typeof ph.onFeatureFlags === 'function') {
         ph.onFeatureFlags(() => {
-          const variant = window.posthog.getFeatureFlag('video-in-pdp');
-          if (variant === 'video-in-gallery' || variant === 'videos-in-new-section') {
+          const variant = window.posthog.getFeatureFlag('video-in-pdp-gallery');
+          if (variant === 'video-in-gallery') {
             document.documentElement.dataset.pdpVideo = variant;
           }
         });
