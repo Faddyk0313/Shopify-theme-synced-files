@@ -496,6 +496,7 @@
         },
         "spacing_MawCn3": {
           "type": "spacing",
+          "disabled": true,
           "settings": {
             "height": 0,
             "height_mobile": 20
@@ -506,12 +507,13 @@
           "settings": {
             "image": "shopify://shop_images/pucking_ugly_svg.svg",
             "image_width": "custom",
-            "image_max_width": 290,
-            "image_max_width_mobile": 200
+            "image_max_width": 470,
+            "image_max_width_mobile": 250
           }
         },
         "spacing_GBk4NC": {
           "type": "spacing",
+          "disabled": true,
           "settings": {
             "height": 0,
             "height_mobile": 120
@@ -519,6 +521,7 @@
         },
         "spacing_NkrzeW": {
           "type": "spacing",
+          "disabled": true,
           "settings": {
             "height": 0,
             "height_mobile": 120
@@ -528,7 +531,7 @@
           "type": "spacing",
           "settings": {
             "height": 0,
-            "height_mobile": 76
+            "height_mobile": 28
           }
         },
         "button_WgwTNX": {
@@ -563,7 +566,7 @@
         "text_alignment": "center",
         "image_mobile": "shopify://shop_images/pucking_ugly_homepage_banner_mobile_1.5x.webp",
         "image_height_mobile": "600px",
-        "content_position_mobile": "items-start justify-center",
+        "content_position_mobile": "items-end justify-center",
         "text_alignment_mobile": "center",
         "color_text": "#000000",
         "color_background": "#000000",
