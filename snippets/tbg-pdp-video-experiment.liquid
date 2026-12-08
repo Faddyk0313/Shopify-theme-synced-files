@@ -148,7 +148,27 @@
       //   PDP Viewed       once per page view (denominator)
       //   PDP Stayed 15s   once per page view, after 15s of the tab being visible on this page (numerator)
       // Bounce rate = 1 - (PDP Stayed 15s / PDP Viewed). Hidden-tab time is not counted.
-      send('PDP Viewed', {});
+      // Tag both events with the resolved flag variant (read straight from PostHog, not from the
+      // <html> attribute, which may not be set yet), so the two halves of the ratio always match.
+      let bounceVariant = null;
+      const bounceWaiting = [];
+      function sendBounce(name) {
+        if (bounceVariant) send(name, { pdp_video_variant: bounceVariant });
+        else bounceWaiting.push(name);
+      }
+      (function waitForFlags(tries) {
+        const ph = window.posthog;
+        if (ph && typeof ph.onFeatureFlags === 'function') {
+          ph.onFeatureFlags(() => {
+            if (bounceVariant) return;
+            bounceVariant = window.posthog.getFeatureFlag('video-in-pdp-gallery') === 'video-in-gallery' ? 'video-in-gallery' : 'control';
+            while (bounceWaiting.length) send(bounceWaiting.shift(), { pdp_video_variant: bounceVariant });
+          });
+          return;
+        }
+        if (tries < 400) setTimeout(() => waitForFlags(tries + 1), 50);
+      })(0);
+      sendBounce('PDP Viewed');
       (function () {
         const NEED_MS = 15000;
         let visibleMs = 0;
@@ -161,7 +181,7 @@
           timer = setTimeout(() => {
             if (fired) return;
             fired = true;
-            send('PDP Stayed 15s', {});
+            sendBounce('PDP Stayed 15s');
           }, Math.max(0, NEED_MS - visibleMs));
         }
         document.addEventListener('visibilitychange', () => {
