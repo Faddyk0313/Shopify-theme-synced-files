@@ -59,6 +59,7 @@
     //   PDP Video Played          once per video per page: placement (gallery|section), trigger, muted
     //   PDP Video Progress        percent 25|50|75|100, once each per video per page
     //   PDP Features Section Viewed  once per page, when >= 50% of the section's video box is on screen
+    //   PDP Viewed / PDP Stayed 15s  bounce check, see below
     (function () {
       const queue = [];
       let polling = false;
@@ -141,6 +142,40 @@
         // display:none (control / gallery variant) never intersects, so only visible sections fire
         io.observe(section);
       });
+
+      // TBG custom code: bounce check (8 Dec 2026, Fahd). Fair for both arms: time only, no clicks counted,
+      // so a visitor watching the video counts as staying because they are still on the page.
+      //   PDP Viewed       once per page view (denominator)
+      //   PDP Stayed 15s   once per page view, after 15s of the tab being visible on this page (numerator)
+      // Bounce rate = 1 - (PDP Stayed 15s / PDP Viewed). Hidden-tab time is not counted.
+      send('PDP Viewed', {});
+      (function () {
+        const NEED_MS = 15000;
+        let visibleMs = 0;
+        let since = document.visibilityState === 'visible' ? Date.now() : null;
+        let timer = null;
+        let fired = false;
+        function arm() {
+          clearTimeout(timer);
+          if (fired || since === null) return;
+          timer = setTimeout(() => {
+            if (fired) return;
+            fired = true;
+            send('PDP Stayed 15s', {});
+          }, Math.max(0, NEED_MS - visibleMs));
+        }
+        document.addEventListener('visibilitychange', () => {
+          if (fired) return;
+          if (document.visibilityState === 'visible') {
+            since = Date.now();
+          } else if (since !== null) {
+            visibleMs += Date.now() - since;
+            since = null;
+          }
+          arm();
+        });
+        arm();
+      })();
     })();
   }
   {%- endif %}
