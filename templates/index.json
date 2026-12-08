@@ -479,6 +479,111 @@
         "parallax_direction": "vertical"
       }
     },
+    "image_with_text_overlay_jCYLJa": {
+      "type": "image-with-text-overlay",
+      "blocks": {
+        "heading_gnNrWy": {
+          "type": "heading",
+          "disabled": true,
+          "settings": {
+            "heading": "not all neck guards are created equal",
+            "heading_size": "title-lg tracking-heading",
+            "heading_tag": "h2",
+            "highlighted_text": "none",
+            "highlighted_scribble": "circle",
+            "highlighted_reveal": false
+          }
+        },
+        "spacing_MawCn3": {
+          "type": "spacing",
+          "settings": {
+            "height": 0,
+            "height_mobile": 20
+          }
+        },
+        "image_WpGPCX": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/pucking_ugly_svg.svg",
+            "image_width": "custom",
+            "image_max_width": 290,
+            "image_max_width_mobile": 200
+          }
+        },
+        "spacing_GBk4NC": {
+          "type": "spacing",
+          "settings": {
+            "height": 0,
+            "height_mobile": 120
+          }
+        },
+        "spacing_NkrzeW": {
+          "type": "spacing",
+          "settings": {
+            "height": 0,
+            "height_mobile": 120
+          }
+        },
+        "spacing_TXyVrx": {
+          "type": "spacing",
+          "settings": {
+            "height": 0,
+            "height_mobile": 76
+          }
+        },
+        "button_WgwTNX": {
+          "type": "button",
+          "settings": {
+            "button_label": "SHOP NOW",
+            "button_link": "shopify://pages/shop-by-collection",
+            "button_style": "secondary",
+            "button_size": "sm",
+            "button_external": false,
+            "button_icon": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_gnNrWy",
+        "spacing_MawCn3",
+        "image_WpGPCX",
+        "spacing_GBk4NC",
+        "spacing_NkrzeW",
+        "spacing_TXyVrx",
+        "button_WgwTNX"
+      ],
+      "disabled": true,
+      "name": "PUCKING UGLY",
+      "settings": {
+        "transparent_header": true,
+        "image": "shopify://shop_images/pucking_ugly_banner_homepage_desktop_1.5x.webp",
+        "image_height": "adapt",
+        "content_width": "small",
+        "content_position": "md:items-center md:justify-start",
+        "text_alignment": "center",
+        "image_mobile": "shopify://shop_images/pucking_ugly_homepage_banner_mobile_1.5x.webp",
+        "image_height_mobile": "600px",
+        "content_position_mobile": "items-start justify-center",
+        "text_alignment_mobile": "center",
+        "color_text": "#000000",
+        "color_background": "#000000",
+        "gradient_background": "",
+        "color_highlight": "#e2fb31",
+        "gradient_highlight": "",
+        "color_button_text": "#00A527",
+        "color_button_background": "#FFFFFF",
+        "color_button_gradient": "",
+        "color_overlay": "#171717",
+        "overlay_opacity": 0,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "divider": false,
+        "full_width": true,
+        "rounded": false,
+        "enable_parallax": false,
+        "parallax_direction": "vertical"
+      }
+    },
     "image_with_text_overlay_x8zjfF": {
       "type": "image-with-text-overlay",
       "blocks": {
@@ -2103,6 +2208,7 @@
     "slideshow_layers_BmrBHK",
     "image_with_text_overlay_kyPMAz",
     "image_with_text_overlay_7W36g4",
+    "image_with_text_overlay_jCYLJa",
     "image_with_text_overlay_x8zjfF",
     "logo_list_nBVhDN",
     "size_based_products_v2_QNMq9f",
