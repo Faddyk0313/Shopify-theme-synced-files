@@ -31,7 +31,7 @@
         "image_X6jYw4": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/PUCK_HUNTER.svg",
+            "image": "shopify://shop_images/pukin_ugly_svg_logo_collection.svg",
             "image_width": "custom",
             "image_max_width": 230,
             "image_max_width_mobile": 160
@@ -58,16 +58,15 @@
         "image_X6jYw4",
         "text_KcJdcL"
       ],
-      "disabled": true,
       "name": "picking ugly",
       "settings": {
         "transparent_header": false,
-        "image": "shopify://shop_images/Puck_Hunter_desktop_banner.webp",
+        "image": "shopify://shop_images/puckin_ugly_collection_desktop.webp",
         "image_height": "adapt",
         "content_width": "medium",
         "content_position": "md:items-center md:justify-start",
         "text_alignment": "left",
-        "image_mobile": "shopify://shop_images/Puck_Hunter_mobile_banner.webp",
+        "image_mobile": "shopify://shop_images/Artboard_2.webp",
         "image_height_mobile": "adapt",
         "content_position_mobile": "items-start justify-center",
         "text_alignment_mobile": "center",
@@ -88,6 +87,51 @@
         "rounded": false,
         "enable_parallax": false,
         "parallax_direction": "vertical"
+      }
+    },
+    "featured_collection_WXjHCR": {
+      "type": "featured-collection",
+      "custom_css": [
+        "@media (max-width: 768px) {.title-md {font-size: var(--title-sm); /* Adjust to your desired small size variable */ }}",
+        ".product-card__bottom.flex.items-center.gap-2 {display: none !important;}"
+      ],
+      "name": "pukin ugly",
+      "settings": {
+        "collection": "",
+        "products": [
+          "puckin-ugly-cut-resistant-baselayer",
+          "sr-puckin-ugly-hoodie-white",
+          "yth-puckin-ugly-hoodie-white"
+        ],
+        "product_limit": 25,
+        "columns": 4,
+        "new_version2": false,
+        "carousel_on_desktop": false,
+        "show_view_all": true,
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "heading": "",
+        "heading_size": "title-md",
+        "heading_alignment": "text-left md:items-end md:flex-row",
+        "heading_tag": "h2",
+        "subheading": "",
+        "description": "",
+        "highlighted_text": "none",
+        "highlighted_scribble": "circle",
+        "highlighted_reveal": false,
+        "color_text": "",
+        "color_background": "",
+        "gradient_background": "",
+        "color_highlight": "",
+        "gradient_highlight": "",
+        "color_button_text": "",
+        "color_button_background": "",
+        "color_button_gradient": "",
+        "padding_top": 28,
+        "padding_bottom": 48,
+        "divider": false,
+        "full_width": false,
+        "rounded": false
       }
     },
     "image_with_text_overlay_HBQcJ9": {
@@ -154,7 +198,7 @@
         "parallax_direction": "vertical"
       }
     },
-    "featured_collection_WXjHCR": {
+    "featured_collection_eaaFkk": {
       "type": "featured-collection",
       "custom_css": [
         "@media (max-width: 768px) {.title-md {font-size: var(--title-sm); /* Adjust to your desired small size variable */ }}",
@@ -1046,8 +1090,9 @@
   "order": [
     "main-page",
     "image_with_text_overlay_kPUDTw",
-    "image_with_text_overlay_HBQcJ9",
     "featured_collection_WXjHCR",
+    "image_with_text_overlay_HBQcJ9",
+    "featured_collection_eaaFkk",
     "image_with_text_overlay_HRTNaV",
     "featured_collection_wRQEGk",
     "image_with_text_overlay_WedhY3",
