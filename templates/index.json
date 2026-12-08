@@ -505,7 +505,7 @@
         "image_WpGPCX": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/pucking_ugly_svg.svg",
+            "image": "shopify://shop_images/pucking_ugly_svg_2.svg",
             "image_width": "custom",
             "image_max_width": 470,
             "image_max_width_mobile": 250
