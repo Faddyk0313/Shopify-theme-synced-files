@@ -33,7 +33,7 @@
           "settings": {
             "image": "shopify://shop_images/pukin_ugly_svg_logo_collection.svg",
             "image_width": "custom",
-            "image_max_width": 230,
+            "image_max_width": 320,
             "image_max_width_mobile": 160
           }
         },
@@ -142,7 +142,7 @@
           "settings": {
             "image": "shopify://shop_images/PUCK_HUNTER.svg",
             "image_width": "custom",
-            "image_max_width": 230,
+            "image_max_width": 320,
             "image_max_width_mobile": 160
           }
         },
@@ -257,7 +257,7 @@
           "settings": {
             "image": "shopify://shop_images/sticker_pack_svg_collection_lockup.svg",
             "image_width": "custom",
-            "image_max_width": 230,
+            "image_max_width": 320,
             "image_max_width_mobile": 160
           }
         },
@@ -289,7 +289,7 @@
         "image_height": "adapt",
         "content_width": "small",
         "content_position": "md:items-center md:justify-start",
-        "text_alignment": "left",
+        "text_alignment": "center",
         "image_mobile": "shopify://shop_images/STICKER_PACK_hero_banner_mobile.png",
         "image_height_mobile": "adapt",
         "content_position_mobile": "items-start justify-center",
@@ -371,7 +371,7 @@
           "settings": {
             "image": "shopify://shop_images/frozen_rocket_svg_website.svg",
             "image_width": "custom",
-            "image_max_width": 230,
+            "image_max_width": 320,
             "image_max_width_mobile": 140
           }
         },
@@ -484,7 +484,7 @@
           "settings": {
             "image": "shopify://shop_images/RINKLIFE_LOGO.svg",
             "image_width": "custom",
-            "image_max_width": 230,
+            "image_max_width": 320,
             "image_max_width_mobile": 140
           }
         },
@@ -612,7 +612,7 @@
           "settings": {
             "image": "shopify://shop_images/USA_LIMITED_EDITION.svg",
             "image_width": "custom",
-            "image_max_width": 230,
+            "image_max_width": 320,
             "image_max_width_mobile": 140
           }
         },
