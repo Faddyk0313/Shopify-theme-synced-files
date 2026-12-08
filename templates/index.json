@@ -448,6 +448,7 @@
         "spacing_dfDF44",
         "button_KwJkYG"
       ],
+      "disabled": true,
       "name": "TEASER PUCK",
       "settings": {
         "transparent_header": true,
@@ -555,7 +556,6 @@
         "spacing_TXyVrx",
         "button_WgwTNX"
       ],
-      "disabled": true,
       "name": "PUCKING UGLY",
       "settings": {
         "transparent_header": true,
@@ -573,8 +573,8 @@
         "gradient_background": "",
         "color_highlight": "#e2fb31",
         "gradient_highlight": "",
-        "color_button_text": "#00A527",
-        "color_button_background": "#FFFFFF",
+        "color_button_text": "#00a527",
+        "color_button_background": "#ffffff",
         "color_button_gradient": "",
         "color_overlay": "#171717",
         "overlay_opacity": 0,
