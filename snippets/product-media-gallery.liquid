@@ -321,8 +321,9 @@
     {%- endif -%}
 
     {% comment %} TBG custom code - PDP video thumbnail (outside thumbnail slider); scrolls gallery to the video slide {% endcomment %}
+    {% comment %} TBG custom code: data-video-media-id, NOT data-media-id. theme.js morphGalleryMedia treats every parent of a [data-media-id] as a media list; with data-media-id here it synced .pdp-thumbs-wrap after moving the thumbnail strip out, wiping all thumbnails on every variant change. {% endcomment %}
     {%- if pdp_video_media -%}
-        <pdp-video-thumb class="tbg-ab-video-gallery" data-media-id="{{ pdp_video_media.id }}">
+        <pdp-video-thumb class="tbg-ab-video-gallery" data-video-media-id="{{ pdp_video_media.id }}">
           <button type="button" class="pdp-video-trigger" aria-current="false" aria-label="{{ 'products.media.play_video' | t | escape }}">
             {%- if pdp_video_thumb != blank -%}
               <img class="pdp-video-trigger__img" src="{{ pdp_video_thumb }}" alt="" width="300" height="371" loading="lazy">

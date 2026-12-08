@@ -69,7 +69,8 @@
       }
 
       isVideo(el) {
-        return el?.getAttribute('data-media-id') === this.dataset.mediaId;
+        // TBG custom code: own attribute (data-video-media-id) so theme.js gallery morph doesn't treat the wrapper as a media list
+        return el?.getAttribute('data-media-id') === this.dataset.videoMediaId;
       }
 
       setActive(active) {
