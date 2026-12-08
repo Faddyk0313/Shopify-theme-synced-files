@@ -497,9 +497,8 @@
         },
         "spacing_MawCn3": {
           "type": "spacing",
-          "disabled": true,
           "settings": {
-            "height": 0,
+            "height": 40,
             "height_mobile": 20
           }
         },
