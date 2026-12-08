@@ -59,13 +59,25 @@
 
         this.onClick = this.onClick.bind(this);
         this.onChange = this.onChange.bind(this);
+        this.onThumbClick = this.onThumbClick.bind(this);
         this.button.addEventListener('click', this.onClick);
         this.slider.addEventListener('slider:change', this.onChange);
+        // TBG custom code: theme thumbnail clicks move the slider without firing slider:change, so listen for them directly
+        this.gallery.addEventListener('click', this.onThumbClick);
       }
 
       disconnectedCallback() {
         this.button?.removeEventListener('click', this.onClick);
         this.slider?.removeEventListener('slider:change', this.onChange);
+        this.gallery?.removeEventListener('click', this.onThumbClick);
+      }
+
+      // TBG custom code: an image thumbnail was clicked -> drop the active ring and stop the gallery video (it would keep playing off-screen)
+      onThumbClick(event) {
+        const thumb = event.target.closest?.('.product__thumbnail, media-dots button');
+        if (!thumb || this.contains(thumb)) return;
+        this.setActive(false);
+        this.gallery.querySelectorAll('.tbg-pdp-video-slide video').forEach((video) => video.pause());
       }
 
       isVideo(el) {
