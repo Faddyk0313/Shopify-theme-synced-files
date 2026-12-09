@@ -373,7 +373,7 @@
               <a href="https://www.titanbattlegear.com/policies/terms-of-service" target="_blank">Terms</a>.
             </p>
           </div>
-          <button type="submit" class="custom-submit-btn">Claim My 20% Off</button>
+          <button type="submit" class="custom-submit-btn">Claim My 15% Off</button>
         </form>
 
         <!-- Loading State -->
@@ -651,6 +651,9 @@
         if (!validateForm()) {
           return;
         }
+
+        // Apply the LPH 15% code (YHH15) to this visitor's cart and checkout
+        fetch('/discount/YHH15?redirect=%2Fcart.js', { credentials: 'same-origin' }).catch(function () {});
 
         const customForm = document.getElementById('custom-klaviyo-form');
         const loadingState = document.getElementById('custom-form-loading');
