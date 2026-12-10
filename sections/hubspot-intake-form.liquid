@@ -33,6 +33,8 @@
         data-branch-rules="{{ section.settings.branch_rules | escape }}"
         data-gate-field="{{ section.settings.gate_field }}"
         data-upload-endpoint="{{ section.settings.upload_endpoint }}"
+        {%- comment -%} TBG custom code: direct-to-Twenty uploads {%- endcomment %}
+        data-direct-upload-base="{{ section.settings.direct_upload_base }}"
         data-consent-mode="{{ section.settings.consent_mode }}"
         data-consent-subscription-id="{{ section.settings.consent_subscription_id }}"
         data-consent-text="{{ section.settings.consent_text | escape }}"
@@ -181,6 +183,12 @@
       "label": "Logo upload endpoint",
       "default": "https://hocky-name-generator-seven.vercel.app/api/hubspot-logo-upload",
       "info": "Relay that stores the logo in HubSpot File Manager and returns its URL. HubSpot's forms API is JSON-only and cannot carry files. Leave blank to disable uploads."
+    },
+    {
+      "type": "text",
+      "id": "direct_upload_base",
+      "label": "Twenty direct upload relay",
+      "info": "Twenty forms only, e.g. https://hocky-name-generator-seven.vercel.app/api. When set, file fields take several photos, videos or PDFs (up to 100MB) uploaded straight to the CRM, and the logo upload endpoint above is ignored. Leave blank for HubSpot forms."
     },
     {
       "type": "header",

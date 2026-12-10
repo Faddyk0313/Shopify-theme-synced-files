@@ -145,7 +145,13 @@
             data-hs-name="{{ hs_name }}"
             data-hs-object="{{ object_type }}"
             data-hs-type="file"
-            accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.pdf,.ai,.eps"
+            {%- comment -%} TBG custom code: direct-to-Twenty mode (section setting direct_upload_base) takes several photos/videos/PDFs up to 100MB; see assets/hubspot-form.js. {%- endcomment -%}
+            {% if section.settings.direct_upload_base != blank %}
+              multiple
+              accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.heif,.mov,.mp4,.m4v,.webm,.pdf"
+            {% else %}
+              accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.pdf,.ai,.eps"
+            {% endif %}
             {% if block.settings.help_text != blank %}aria-describedby="{{ field_id }}-help"{% endif %}
             {% if block.settings.required %}required{% endif %}
           >

@@ -19,6 +19,22 @@
   // caps serverless request bodies at ~4.5MB, so oversized files are rejected here --
   // before the visitor waits on an upload that the platform would refuse anyway.
   const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+  // TBG custom code: direct-to-Twenty uploads (Giveaway / Photo forms). Opt-in per section
+  // through data-direct-upload-base; when it is blank, the single-file upload above is used
+  // unchanged. The bytes go straight from the browser to the CRM, so Vercel's ~4.5MB cap does
+  // not apply. Limits match the relay (src/lib/twenty-files.ts) and HubSpot's file field.
+  // Contract: hockyNameGeneratorBackend docs/twenty-direct-upload.md.
+  const DIRECT_MAX_FILE_BYTES = 100 * 1024 * 1024;
+  const DIRECT_MAX_FIELD_BYTES = 100 * 1024 * 1024;
+  const DIRECT_EXTENSIONS = [
+    'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'heif',
+    'mov', 'mp4', 'm4v', 'webm',
+    'pdf'
+  ];
+  // The upload token is valid for 15 minutes from its start call.
+  const DIRECT_PUT_TIMEOUT_MS = 15 * 60 * 1000;
+  // Statuses the relay uses for "this file can't be accepted": retrying won't help.
+  const DIRECT_FINAL_STATUSES = [400, 403, 413, 415];
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   // `class BaseElement` in theme.js is a global binding but is NOT a window property,
@@ -42,6 +58,11 @@
       this.current = 1;
       this.gateField = this.dataset.gateField || '';
       this.gateUnlocked = !this.gateField;
+
+      // TBG custom code: direct-upload mode; finished uploads are kept across submit
+      // attempts so a retry only sends the files that failed.
+      this.directBase = (this.dataset.directUploadBase || '').trim().replace(/\/+$/, '');
+      this.directRefs = new Map();
 
       this.loadTracker();
 
@@ -411,6 +432,9 @@
      * so telling the visitor at selection time beats failing at submit.
      */
     checkFileSize(field) {
+      // TBG custom code: direct-upload mode has its own limits (several files, 100MB).
+      if (this.directBase) return this.checkDirectFiles(field);
+
       const wrapper = field.closest('[data-field-wrapper]');
       const file = field.files?.[0];
       const tooBig = Boolean(file && file.size > MAX_UPLOAD_BYTES);
@@ -428,6 +452,54 @@
       }
 
       return !tooBig;
+    }
+
+    /**
+     * TBG custom code: direct-upload validation. Every file must have an allowed extension
+     * and be at most 100MB, and the files in one field at most 100MB together (HubSpot's
+     * rule; the server only checks per file). Returns the message to show, or ''.
+     */
+    directFileError(field) {
+      const files = Array.from(field.files || []);
+      if (!files.length) return '';
+
+      const mb = (bytes) => Math.floor(bytes / (1024 * 1024));
+      let total = 0;
+
+      for (const file of files) {
+        const dot = file.name.lastIndexOf('.');
+        const extension = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : '';
+        if (!DIRECT_EXTENSIONS.includes(extension)) {
+          return `${file.name}: please upload a photo, a video (MOV, MP4, M4V, WebM) or a PDF.`;
+        }
+        if (file.size === 0) return `${file.name} appears to be empty.`;
+        if (file.size > DIRECT_MAX_FILE_BYTES) {
+          return `${file.name} is too large. Each file must be under ${mb(DIRECT_MAX_FILE_BYTES)}MB.`;
+        }
+        total += file.size;
+      }
+
+      if (total > DIRECT_MAX_FIELD_BYTES) {
+        const label = this.labelFor(field, field.closest('[data-field-wrapper]'));
+        return `${label}: the files together must be under ${mb(DIRECT_MAX_FIELD_BYTES)}MB.`;
+      }
+
+      return '';
+    }
+
+    /** TBG custom code: flags a bad selection the moment files are chosen. */
+    checkDirectFiles(field) {
+      const wrapper = field.closest('[data-field-wrapper]');
+      const message = this.directFileError(field);
+
+      field.classList.toggle('invalid', Boolean(message));
+      wrapper?.classList.toggle('has-error', Boolean(message));
+
+      const stepEl = field.closest('[data-step]');
+      if (message) this.showAlert(stepEl, message);
+      else this.clearAlert(stepEl);
+
+      return !message;
     }
 
     validateStep(index) {
@@ -475,6 +547,13 @@
         }
 
         if (field.dataset.hsType === 'file') {
+          // TBG custom code: direct-upload mode validates every selected file.
+          if (this.directBase) {
+            const message = this.directFileError(field);
+            if (message) fail(message);
+            return;
+          }
+
           const file = field.files?.[0];
           if (file && file.size > MAX_UPLOAD_BYTES) {
             const mb = Math.floor(MAX_UPLOAD_BYTES / (1024 * 1024));
@@ -619,6 +698,9 @@
      * silently recording a contact with the logo missing.
      */
     async uploadFiles() {
+      // TBG custom code: direct-to-Twenty uploads replace the single-file relay upload.
+      if (this.directBase) return this.uploadDirect();
+
       const endpoint = this.dataset.uploadEndpoint;
       this.uploadedFiles = new Map();
 
@@ -671,6 +753,149 @@
       return true;
     }
 
+    /* ---------------------------------------- TBG custom code: direct uploads */
+
+    /**
+     * Uploads every selected file, one at a time: start (relay) -> PUT the bytes to the CRM
+     * -> complete (relay). Each field's value becomes its files' signed `twenty-file:`
+     * references joined with ";", which the submit route attaches to the Person.
+     *
+     * A failed file gets one automatic retry from the start call. If it still fails the
+     * submission stops; files that already finished are kept, so submitting again only
+     * uploads what is left. Returns false on failure.
+     */
+    async uploadDirect() {
+      this.uploadedFiles = new Map();
+
+      const reachable = new Set([...this.visited, this.current]);
+      const fields = [];
+
+      this.steps.forEach((stepEl) => {
+        if (!reachable.has(Number(stepEl.dataset.step))) return;
+
+        this.visibleFields(stepEl).forEach((field) => {
+          if (field.dataset.hsType === 'file' && field.files?.length) fields.push(field);
+        });
+      });
+
+      const total = fields.reduce((count, field) => count + field.files.length, 0);
+      let position = 0;
+
+      for (const field of fields) {
+        const refs = [];
+
+        for (const file of Array.from(field.files)) {
+          position += 1;
+          const key = [field.dataset.hsName, file.name, file.size, file.lastModified].join('|');
+          let ref = this.directRefs.get(key);
+
+          if (!ref) {
+            const progress = (percent) => this.showUploadProgress(position, total, percent);
+            let result = await this.uploadOneDirect(file, progress);
+            if (!result.ok && !DIRECT_FINAL_STATUSES.includes(result.status)) {
+              result = await this.uploadOneDirect(file, progress);
+            }
+
+            if (!result.ok) {
+              console.error('[hubspot-form] direct upload failed', file.name, result.status);
+              field.classList.add('invalid');
+              field.closest('[data-field-wrapper]')?.classList.add('has-error');
+              this.showError(
+                result.message
+                  ? `${file.name}: ${result.message}`
+                  : `We could not upload ${file.name}. Please try again.`
+              );
+              return false;
+            }
+
+            ref = result.url;
+            this.directRefs.set(key, ref);
+          }
+
+          refs.push(ref);
+        }
+
+        this.uploadedFiles.set(field.dataset.hsName, refs.join(';'));
+      }
+
+      return true;
+    }
+
+    /** One file, start -> PUT -> complete. Resolves { ok, url } or { ok: false, status, message }. */
+    async uploadOneDirect(file, onProgress) {
+      onProgress(0);
+
+      const start = await this.postJson(`${this.directBase}/twenty-upload-start`, {
+        filename: file.name,
+        size: file.size
+      });
+      if (!start.json?.success || !start.json.uploadUrl || !start.json.uploadId) {
+        return { ok: false, status: start.status, message: start.json?.message };
+      }
+
+      const putStatus = await this.putFile(
+        start.json.uploadUrl,
+        start.json.contentType,
+        file,
+        onProgress
+      );
+      if (putStatus !== 204) return { ok: false, status: putStatus };
+
+      const complete = await this.postJson(`${this.directBase}/twenty-upload-complete`, {
+        uploadId: start.json.uploadId
+      });
+      if (!complete.json?.success || !complete.json.url) {
+        // An expired uploadId is not final: the retry starts a fresh upload.
+        return { ok: false, status: complete.status === 400 ? 0 : complete.status, message: complete.json?.message };
+      }
+
+      return { ok: true, url: complete.json.url };
+    }
+
+    async postJson(url, body) {
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        return { status: response.status, json: await response.json().catch(() => null) };
+      } catch (error) {
+        console.error('[hubspot-form] request failed', url, error);
+        return { status: 0, json: null };
+      }
+    }
+
+    /**
+     * XHR rather than fetch so upload progress can be shown. No credentials and no extra
+     * headers: the CRM's upload endpoint allows any origin only for an uncredentialed PUT.
+     * Resolves the HTTP status, or 0 on a network error, timeout or abort.
+     */
+    putFile(url, contentType, file, onProgress) {
+      return new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', url);
+        if (contentType) xhr.setRequestHeader('Content-Type', contentType);
+        xhr.timeout = DIRECT_PUT_TIMEOUT_MS;
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+        };
+        xhr.onload = () => resolve(xhr.status);
+        xhr.onerror = () => resolve(0);
+        xhr.ontimeout = () => resolve(0);
+        xhr.onabort = () => resolve(0);
+        xhr.send(file);
+      });
+    }
+
+    /** Shows "Uploading 2 of 3… 45%" on the submit button while files upload. */
+    showUploadProgress(position, total, percent) {
+      const text = this.stepEl(this.current)?.querySelector('[data-submit] .btn-text');
+      if (!text) return;
+      const which = total > 1 ? ` ${position} of ${total}` : '';
+      text.textContent = `Uploading${which}… ${percent}%`;
+    }
+
     /**
      * Groups the collected fields by HubSpot object so the relay can upsert a contact
      * and a company separately. The Forms API took a flat `fields` array with an
@@ -701,6 +926,10 @@
     async onSubmit(event) {
       event.preventDefault();
 
+      // TBG custom code: in direct-upload mode an upload can take minutes; ignore a second
+      // submit (e.g. Enter in a field) while one is running.
+      if (this.directBase && this.directBusy) return;
+
       if (!this.validateStep(this.current)) return;
 
       // Bot traps: a filled honeypot or an implausibly fast submit is dropped silently.
@@ -710,6 +939,7 @@
       }
 
       this.setLoading(true);
+      this.directBusy = true; // TBG custom code
 
       try {
         // Files go to File Manager first; the submission carries the returned URLs.
@@ -728,6 +958,7 @@
         console.error('[hubspot-form] submission failed', error);
         this.showError(this.dataset.errorMessage);
       } finally {
+        this.directBusy = false; // TBG custom code
         this.setLoading(false);
       }
     }
