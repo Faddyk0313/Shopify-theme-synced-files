@@ -287,6 +287,37 @@
         "type": "shopify://apps/applovin/blocks/app-embed/baa0f014-62ea-462f-a8aa-a94befb1cbad",
         "disabled": false,
         "settings": {}
+      },
+      "2498910338229460653": {
+        "type": "shopify://apps/mayple/blocks/modal/9a28f4d4-0083-458f-835d-13ec27e13875",
+        "disabled": true,
+        "settings": {
+          "mayple_global_auto_redirect_enabled": false,
+          "mayple_global_country_selector_enabled": false,
+          "mayple_redirect_modal_enabled": false,
+          "mayple_primary_market_iso_code": "US",
+          "mayple_global_test_mode": false,
+          "mayple_global_test_condition": "default_redirect",
+          "popup_title": "Welcome! Visiting from [[country]] [[flag]]?",
+          "body_paragraph": "<p>Great news — we offer fast and affordable shipping to [[country]] ✈️</p>",
+          "body_paragraph_bottom": "<p>Not in [[country]]? Select your country below</p>",
+          "body_paragraph_unsupported": "<p>Looks like you're visiting from [[country]]. While we don't support shipping to [[country]] at this time, please feel free to look around.</p>",
+          "button_text": "Shop now",
+          "button_background_color": "#27392a",
+          "button_text_color": "#f5f0e7",
+          "popup_background_color": "#FFFFFF",
+          "popup_background_color_bottom": "#F8F4EF",
+          "popup_text_color": "#4B5563",
+          "text_alignment": "center",
+          "headline_font_size": 20,
+          "title_font_bold": false,
+          "body_font_size": 16,
+          "popup_border_radius": 8,
+          "popup_padding": 32,
+          "button_border_radius": 8,
+          "custom_css": "",
+          "powered_by_mayple_enabled": true
+        }
       }
     }
   },
