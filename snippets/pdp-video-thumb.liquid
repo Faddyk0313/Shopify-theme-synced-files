@@ -23,6 +23,8 @@
   /* TBG custom code: portrait cover (Gallery slide cover setting) is only for before play. Once the theme has added the <video>,
      hide the cover so it doesn't show above/below the landscape video (also while paused). */
   .tbg-pdp-video-slide video-media:has(> video) > img { visibility: hidden; }
+  /* TBG custom code: play button centered on the video slide (theme default is top-right) */
+  .tbg-pdp-video-slide .play-button { inset: 0; margin: auto; }
 
   @media screen and (max-width: 1023px) {
     .pdp-video-trigger { width: var(--sp-6); height: var(--sp-6); border-radius: 50%; transition: box-shadow var(--animation-primary); }
@@ -97,7 +99,9 @@
         this.setActive(this.isVideo(event.detail.currentElement));
       }
 
-      // Act like a thumbnail: scroll the gallery to the video slide
+      // Act like a thumbnail: scroll the gallery to the video slide.
+      // TBG custom code (11 Dec 2026): no auto-play. The visitor starts the video with the slide's centered play button
+      // (theme poster button, plays with sound). theme.js playActiveMedia also skips auto-play for .tbg-pdp-video-slide.
       onClick(event) {
         event.preventDefault();
         this.slider.init?.();
@@ -107,19 +111,6 @@
         this.slider.select(index + 1);
         this.gallery.querySelectorAll('media-dots [aria-current="true"]').forEach((dot) => dot.setAttribute('aria-current', 'false'));
         this.setActive(true);
-
-        // Start with sound inside the click (user gesture). Theme autoplay would start it muted after the scroll.
-        const media = this.slider.itemsToShow[index].querySelector('video-media');
-        if (!media) return;
-        media.paused = false;
-        media.play(); // swaps the <template> for the real <video> synchronously
-        const video = media.querySelector('video');
-        if (!video) return;
-        video.muted = false;
-        // Fall back to muted ONLY when the browser blocks sound (NotAllowedError), not on other interruptions (AbortError etc.)
-        video.play().catch((err) => {
-          if (err && err.name === 'NotAllowedError') { video.muted = true; video.play().catch(() => {}); }
-        });
       }
     });
   }

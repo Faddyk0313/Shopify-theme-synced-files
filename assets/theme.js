@@ -6680,9 +6680,12 @@ class MediaGallery extends BaseElement {
     if (typeof activeMedia === 'undefined') return;
 
     const deferredMedia = activeMedia.querySelector('.deferred-media');
+    // TBG custom code: the PDP gallery video (video-in-gallery test) never auto-plays when its slide becomes active
+    // (arrows, swipe, dots, outside thumbnail). It only starts from its own play button. Other media keep theme behavior.
+    const tbgNoAutoplay = activeMedia.classList?.contains('tbg-pdp-video-slide');
 
     this.sliderGallery.querySelectorAll('.deferred-media').forEach((media) => {
-      deferredMedia === media ? media.play() : media.pause();
+      deferredMedia === media && !tbgNoAutoplay ? media.play() : media.pause();
     });
   }
 

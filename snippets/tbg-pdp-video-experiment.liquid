@@ -91,9 +91,11 @@
       let lastTrigger = null;
       let lastTriggerAt = 0;
       document.addEventListener('click', (e) => {
-        const t = e.target && e.target.closest && e.target.closest('.pdp-video-trigger, .tbg-ab-video-section .fab__poster');
+        // TBG custom code (11 Dec 2026): the gallery video no longer auto-plays; plays now start from the slide's play button
+        const t = e.target && e.target.closest && e.target.closest('.pdp-video-trigger, .tbg-ab-video-section .fab__poster, .tbg-pdp-video-slide .play-button');
         if (!t) return;
-        lastTrigger = t.classList.contains('pdp-video-trigger') ? 'video_thumbnail' : 'section_poster';
+        lastTrigger = t.classList.contains('pdp-video-trigger') ? 'video_thumbnail'
+          : t.classList.contains('play-button') ? 'gallery_play_button' : 'section_poster';
         lastTriggerAt = Date.now();
       }, true);
 
