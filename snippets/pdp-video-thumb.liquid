@@ -25,6 +25,12 @@
   .tbg-pdp-video-slide video-media:has(> video) > img { visibility: hidden; }
   /* TBG custom code: play button centered on the video slide (theme default is top-right) */
   .tbg-pdp-video-slide .play-button { inset: 0; margin: auto; }
+  /* TBG custom code: desktop gallery arrows sit below the slide's center because theme.css gives the arrow overlay
+     `.slider + .indicators { margin-block-start: clamp(var(--sp-8), 2.526vw, var(--sp-12)) }`. Shift the play button by
+     the same amount so it stays on the arrows' line at every width. Mobile has no arrows, so it stays centered there. */
+  @media screen and (min-width: 1024px) {
+    .tbg-pdp-video-slide .play-button { transform: translateY(clamp(var(--sp-8), 2.526vw, var(--sp-12))); }
+  }
 
   @media screen and (max-width: 1023px) {
     .pdp-video-trigger { width: var(--sp-6); height: var(--sp-6); border-radius: 50%; transition: box-shadow var(--animation-primary); }
