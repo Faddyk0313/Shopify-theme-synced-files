@@ -20,6 +20,9 @@
   .tbg-pdp-video-slide video-media > :is(video, img) { object-fit: contain !important; }
   /* Size the <video> box itself to the video's ratio and center it, so native controls sit on the video (not the slot bottom) */
   .tbg-pdp-video-slide video-media > video:not(:fullscreen) { position: absolute; inset: 0; margin: auto; width: 100%; height: auto; max-height: 100%; }
+  /* TBG custom code: portrait cover (Gallery slide cover setting) is only for before play. Once the theme has added the <video>,
+     hide the cover so it doesn't show above/below the landscape video (also while paused). */
+  .tbg-pdp-video-slide video-media:has(> video) > img { visibility: hidden; }
 
   @media screen and (max-width: 1023px) {
     .pdp-video-trigger { width: var(--sp-6); height: var(--sp-6); border-radius: 50%; transition: box-shadow var(--animation-primary); }

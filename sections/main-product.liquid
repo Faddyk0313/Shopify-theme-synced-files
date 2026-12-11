@@ -361,6 +361,13 @@
             else
               assign pdp_video_thumb = 'https://cdn.shopify.com/s/files/1/0635/2401/2210/files/PDP_THUMBNAIL.png?v=1796112104&width=300'
             endif
+
+            # TBG custom code: portrait cover shown on the video's gallery slide before play (same image for every PDP).
+            # Order: "Gallery slide cover" setting -> "Thumbnail" setting -> PDP_THUMBNAIL.png from Files. After play the landscape video shows as before.
+            assign pdp_video_cover = section.settings.pdp_video_cover | default: section.settings.pdp_video_thumbnail
+            if pdp_video_cover == blank
+              assign pdp_video_cover = images['PDP_THUMBNAIL.png']
+            endif
           -%}
           {% comment %} TBG custom Code {% endcomment %}
           {%- render 'product-media-gallery',
@@ -381,7 +388,8 @@
             first_3d_model: first_3d_model,
             product_form_id: product_form_id,
             pdp_video_enable: section.settings.pdp_video_enable,
-            pdp_video_thumb: pdp_video_thumb
+            pdp_video_thumb: pdp_video_thumb,
+            pdp_video_cover: pdp_video_cover
           -%}
 
           {% comment %} TBG custom code - PDP video thumbnail styles + behavior {% endcomment %}
@@ -2986,6 +2994,12 @@
       "id": "pdp_video_thumbnail",
       "label": "Thumbnail",
       "info": "Portrait image, ~1156x1428. Defaults to the current PDP thumbnail."
+    },
+    {
+      "type": "image_picker",
+      "id": "pdp_video_cover",
+      "label": "Gallery slide cover",
+      "info": "Shown on the video's gallery slide before it plays, on every product. Portrait, same shape as product photos. Empty = uses the Thumbnail above. After play the video shows in its own (landscape) shape."
     },
     {
       "type": "header",

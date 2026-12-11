@@ -21,6 +21,7 @@
   @param {boolean} [autoplay] - Auto-play videos
   @param {boolean} [loop] - Loop video playback
   @param {string} [class] - TBG custom code: extra classes on the media wrapper
+  @param {object} [cover_image] - TBG custom code: video only, image shown before play instead of the video's own cover
 
   @example
   {% render 'product-media',
@@ -114,7 +115,8 @@
     {%- if gang_exist == true %} data-gang-option="{{ gang_option_name }}" data-gang-connect="{{ gang_connect }}"{% if gang_media_active == false %} hidden{% endif %}{% else %} data-gang-default{% endif -%}
     {%- if image_ratio == 'adapt' or image_ratio_mobile == 'adapt' %} style="--aspect-ratio: {{ media.aspect_ratio | default: media.preview_image.aspect_ratio }};"{% endif -%}
   >
-    {%- render 'media', section_id: section_id, product_id: product_id, media: media, media_alt: media_alt, sizes: sizes, preload: preload, autoplay: autoplay, loop: loop -%}
+    {%- comment -%} TBG custom code: cover_image passed through for the PDP video slide {%- endcomment -%}
+    {%- render 'media', section_id: section_id, product_id: product_id, media: media, media_alt: media_alt, sizes: sizes, preload: preload, autoplay: autoplay, loop: loop, cover_image: cover_image -%}
 
     {%- if image_zoom != 'none' and media.media_type == 'image' -%}
       <button type="button" class="absolute top-0 left-0 w-full h-full flex items-center justify-center" is="media-{{ image_zoom }}-button" aria-label="{{ 'products.media.open_media' | t: index: media.position | escape }}" tabindex="-1">

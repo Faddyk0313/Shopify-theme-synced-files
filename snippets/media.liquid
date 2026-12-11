@@ -12,6 +12,7 @@
   @param {boolean} [loop] - Enable continuous video playback
   @param {string} [video_class] - Additional CSS classes for video elements
   @param {string} [media_alt] - Override alt text for accessibility
+  @param {object} [cover_image] - TBG custom code: video only, image shown before play instead of the video's own cover
 
   @example
   {% render 'media',
@@ -44,7 +45,12 @@
       {%- if media.host %} host="{{ media.host }}"{% endif -%}
       {%- if autoplay %} autoplay{% endif -%}
     >
+      {%- comment -%} TBG custom code: optional cover (PDP video slide) shown before play; the video itself keeps its own shape after play {%- endcomment -%}
+      {%- if cover_image != blank -%}
+        {{- cover_image | image_url: width: cover_image.width | image_tag: loading: loading, fetchpriority: fetchpriority, sizes: sizes, widths: '200,300,400,500,600,700,800,1000,1200,1400,1600,1800,2000,2200,2400', class: 'w-full', alt: media_alt, is: lazyimage -}}
+      {%- else -%}
       {{- media | image_url: width: media.preview_image.width | image_tag: loading: loading, fetchpriority: fetchpriority, sizes: sizes, widths: '200,300,400,500,600,700,800,1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,3200', class: 'w-full', alt: media_alt, is: lazyimage -}}
+      {%- endif -%}
 
       <template>
         {%- liquid

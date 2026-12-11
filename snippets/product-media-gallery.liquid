@@ -23,6 +23,7 @@
   @param {boolean} [preload_first_media] - Preload the first media as a high-priority resource
   @param {boolean} [pdp_video_enable] - TBG custom code: last product video gets its own thumbnail button outside the thumbnail slider
   @param {string} [pdp_video_thumb] - TBG custom code: thumbnail URL for that button
+  @param {object} [pdp_video_cover] - TBG custom code: image shown on the video's gallery slide before play (instead of the video's own cover)
 
   @example
   {% render 'product-media-gallery',
@@ -226,7 +227,8 @@
               sizes: sizes,
               autoplay: false,
               loop: enable_video_looping,
-              class: 'tbg-pdp-video-slide tbg-ab-video-gallery'
+              class: 'tbg-pdp-video-slide tbg-ab-video-gallery',
+              cover_image: pdp_video_cover
             -%}
           {%- endif -%}
         </div>
