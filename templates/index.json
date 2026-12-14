@@ -586,131 +586,6 @@
         "parallax_direction": "vertical"
       }
     },
-    "image_with_text_overlay_x8zjfF": {
-      "type": "image-with-text-overlay",
-      "blocks": {
-        "heading_Ep7Czx": {
-          "type": "heading",
-          "disabled": true,
-          "settings": {
-            "heading": "not all neck guards are created equal",
-            "heading_size": "title-lg tracking-heading",
-            "heading_tag": "h2",
-            "highlighted_text": "none",
-            "highlighted_scribble": "circle",
-            "highlighted_reveal": false
-          }
-        },
-        "spacing_9CBMdK": {
-          "type": "spacing",
-          "settings": {
-            "height": 44,
-            "height_mobile": 20
-          }
-        },
-        "image_UUqeah": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/BUILT_FOR_BATTLE_2.svg",
-            "image_width": "custom",
-            "image_max_width": 440,
-            "image_max_width_mobile": 300
-          }
-        },
-        "spacing_qcngy7": {
-          "type": "spacing",
-          "settings": {
-            "height": 0,
-            "height_mobile": 120
-          }
-        },
-        "spacing_GbQtfA": {
-          "type": "spacing",
-          "settings": {
-            "height": 0,
-            "height_mobile": 24
-          }
-        },
-        "spacing_gT84AW": {
-          "type": "spacing",
-          "settings": {
-            "height": 0,
-            "height_mobile": 108
-          }
-        },
-        "button_ywnkbn": {
-          "type": "button",
-          "settings": {
-            "button_label": "SHOP YOUTH",
-            "button_link": "shopify://collections/yth-cut-resistant-baselayer",
-            "button_style": "secondary",
-            "button_size": "sm",
-            "button_external": false,
-            "button_icon": false
-          }
-        },
-        "spacing_X6tDDe": {
-          "type": "spacing",
-          "settings": {
-            "height": 0,
-            "height_mobile": 16
-          }
-        },
-        "button_xtpa8d": {
-          "type": "button",
-          "settings": {
-            "button_label": "SHOP SENIOR",
-            "button_link": "shopify://collections/sr-cut-resistant-baselayer",
-            "button_style": "secondary",
-            "button_size": "sm",
-            "button_external": false,
-            "button_icon": false
-          }
-        }
-      },
-      "block_order": [
-        "heading_Ep7Czx",
-        "spacing_9CBMdK",
-        "image_UUqeah",
-        "spacing_qcngy7",
-        "spacing_GbQtfA",
-        "spacing_gT84AW",
-        "button_ywnkbn",
-        "spacing_X6tDDe",
-        "button_xtpa8d"
-      ],
-      "disabled": true,
-      "name": "MAIN HERO BANNER",
-      "settings": {
-        "transparent_header": true,
-        "image": "shopify://shop_images/homepage_banner_october.png",
-        "image_height": "adapt",
-        "content_width": "small",
-        "content_position": "md:items-center md:justify-start",
-        "text_alignment": "left",
-        "image_mobile": "shopify://shop_images/homepage_banner_october_mobile.png",
-        "image_height_mobile": "500px",
-        "content_position_mobile": "items-start justify-center",
-        "text_alignment_mobile": "center",
-        "color_text": "#000000",
-        "color_background": "#000000",
-        "gradient_background": "",
-        "color_highlight": "#e2fb31",
-        "gradient_highlight": "",
-        "color_button_text": "#00b0f4",
-        "color_button_background": "#ffffff",
-        "color_button_gradient": "",
-        "color_overlay": "#171717",
-        "overlay_opacity": 0,
-        "padding_top": 0,
-        "padding_bottom": 0,
-        "divider": false,
-        "full_width": true,
-        "rounded": false,
-        "enable_parallax": false,
-        "parallax_direction": "vertical"
-      }
-    },
     "logo_list_nBVhDN": {
       "type": "logo-list",
       "blocks": {
@@ -1054,6 +929,23 @@
         "divider": false,
         "narrow": false,
         "rounded": false
+      }
+    },
+    "tbg_homepage_video_Hv7Qx2": {
+      "type": "tbg-homepage-video",
+      "settings": {
+        "replaces_section": "custom_rich_text_XqwCi6",
+        "heading": "NOT ALL\nNECK GUARDS\nARE CREATED EQUAL",
+        "heading_size_mobile": 32,
+        "heading_size": 60,
+        "text": "<p>Titan BattleGear delivers the highest level of cut resistance in hockey where it counts \u2013 neck and wrists. Play with confidence knowing you\u2019re fully covered.</p>",
+        "video": "shopify://files/videos/Titan Elevate 3.0 Tech Breakdown 1080p (shopify).mp4",
+        "poster": "shopify://shop_images/adam_thumbnail_youtube_ef6f13f8-af1d-44c2-b3db-d1e6bdde2df7.png",
+        "video_width": 1.1,
+        "radius": 16,
+        "color_background": "#ffffff",
+        "padding_top": 28,
+        "padding_bottom": 28
       }
     },
     "portfolio_custom_pKEPkB": {
@@ -2212,12 +2104,12 @@
     "image_with_text_overlay_kyPMAz",
     "image_with_text_overlay_7W36g4",
     "image_with_text_overlay_jCYLJa",
-    "image_with_text_overlay_x8zjfF",
     "logo_list_nBVhDN",
     "size_based_products_v2_QNMq9f",
     "size_based_products_6ab66e",
     "featured_collection_8C74HH",
     "custom_rich_text_XqwCi6",
+    "tbg_homepage_video_Hv7Qx2",
     "portfolio_custom_pKEPkB",
     "image_with_text_overlay_D63Y7B",
     "custom_rich_text_z9ewr3",

@@ -310,6 +310,7 @@
     },
     "features_and_benefits_46ziKn": {
       "type": "features-and-benefits",
+      "disabled": true,
       "blocks": {
         "feature_UfMXkC": {
           "type": "feature",

@@ -2,16 +2,19 @@
   TBG custom code
   PostHog loader. Defines window.tbgLoadPosthog() (runs once: stub + posthog.init).
   layout/theme.liquid calls it from loadDeferredTrackers (window load + idle) on every page.
-  On the "video-in-pdp" experiment templates it is called right away in <head>, so feature flags
-  resolve sooner and the variant swap (flash of control) is shorter.
+  On the homepage (homepage-video experiment) it is called right away in <head>, so the feature flag
+  resolves sooner. The homepage also sends $pageleave, which carries scroll depth.
   Render AFTER tbg-size-tracking (before_send uses window.tbgSizeTracking).
 {%- enddoc -%}
 
 {%- liquid
-  # TBG custom code: keep in sync with tbg_test_templates in snippets/tbg-pdp-video-experiment.liquid
-  assign tbg_ph_early_templates = '3-0-pdp,3-0-pdp-yth,3-0-custom-team-pdp' | split: ','
+  # TBG custom code: homepage video test (snippets/tbg-homepage-video-experiment.liquid) starts PostHog early on the homepage
+  assign tbg_is_home = false
+  if template.name == 'index'
+    assign tbg_is_home = true
+  endif
   assign tbg_ph_early = false
-  if template.name == 'product' and tbg_ph_early_templates contains template.suffix and request.design_mode == false
+  if tbg_is_home and request.design_mode == false
     assign tbg_ph_early = true
   endif
 
@@ -93,7 +96,8 @@
       api_host: 'https://us.i.posthog.com',
       ui_host: 'https://us.posthog.com',
       capture_pageview: true,
-      capture_pageleave: false,
+      // TBG custom code (Dec 2026): homepage only. $pageleave carries scroll depth ($prev_pageview_max_scroll_percentage), ~20k events/month
+      capture_pageleave: {{ tbg_is_home }},
       disable_session_recording: true,
       autocapture: false,
       enable_heatmaps: false,
@@ -108,7 +112,7 @@
     });
   };
   {%- if tbg_ph_early %}
-  // TBG custom code: video-in-pdp experiment template, start PostHog now instead of after window load
+  // TBG custom code: homepage (homepage-video experiment), start PostHog now instead of after window load
   window.tbgLoadPosthog();
   {%- endif %}
 </script>
