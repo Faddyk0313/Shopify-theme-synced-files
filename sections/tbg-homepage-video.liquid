@@ -37,6 +37,8 @@
     --section-padding-top: {{ section.settings.padding_top }}px;
     --section-padding-bottom: {{ section.settings.padding_bottom }}px;
     background: {{ section.settings.color_background }} !important;
+    /* theme paints section backgrounds from this variable (default scheme is light gray) */
+    --color-background: {{ section.settings.color_background.red }} {{ section.settings.color_background.green }} {{ section.settings.color_background.blue }};
   }
   #shopify-section-{{ section.id }} .section { background: {{ section.settings.color_background }} !important; }
   #shopify-section-{{ section.id }} .hpv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-items: center; }
