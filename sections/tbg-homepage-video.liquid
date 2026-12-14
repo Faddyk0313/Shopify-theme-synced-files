@@ -89,7 +89,8 @@
   }
 </style>
 
-<div data-tbg-hp-video-spot aria-hidden="true" style="height:1px"></div>
+{%- comment -%} display:block is needed: theme.css hides every empty div (div:empty {display:none}), which stopped the marker from ever coming on screen. {%- endcomment -%}
+<div data-tbg-hp-video-spot aria-hidden="true" style="display:block;height:1px"></div>
 <div class="tbg-ab-hp-video section section--padding">
   <div class="page-width relative">
     <div class="hpv">
