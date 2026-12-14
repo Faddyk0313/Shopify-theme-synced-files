@@ -934,11 +934,17 @@
     "tbg_homepage_video_Hv7Qx2": {
       "type": "tbg-homepage-video",
       "settings": {
+        "replaces_section": "custom_rich_text_XqwCi6",
+        "heading": "NOT ALL\nNECK GUARDS\nARE CREATED EQUAL",
+        "heading_size_mobile": 32,
+        "heading_size": 60,
+        "text": "<p>Titan BattleGear delivers the highest level of cut resistance in hockey where it counts \u2013 neck and wrists. Play with confidence knowing you\u2019re fully covered.</p>",
         "video": "shopify://files/videos/Titan Elevate 3.0 Tech Breakdown 1080p (shopify).mp4",
         "poster": "shopify://shop_images/adam_thumbnail_youtube_ef6f13f8-af1d-44c2-b3db-d1e6bdde2df7.png",
-        "caption": "",
-        "max_width": 1000,
-        "padding_top": 16,
+        "video_width": 1.1,
+        "radius": 16,
+        "color_background": "#ffffff",
+        "padding_top": 28,
         "padding_bottom": 28
       }
     },
