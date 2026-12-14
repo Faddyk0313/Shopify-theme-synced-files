@@ -1,0 +1,109 @@
+{%- doc -%}
+  TBG custom code
+  PostHog experiment "Homepage video" (Dec 2026), flag `homepage-video`: control vs `video`, 50/50.
+  Idea: Andries (Slack #conv_rate_optimization, 13 Dec 2026), after the Video In PDP tests (665773, 695539) lost.
+  Rendered in <head> on the homepage only (layout/theme.liquid). PostHog also starts early on the homepage
+  (snippets/tbg-posthog-init.liquid), so the flag resolves fast.
+  CSS hides the video (.tbg-ab-hp-video, sections/tbg-homepage-video.liquid) unless <html data-hp-video="video">.
+  The video sits ~1.5 phone screens down, so the variant swap happens off screen.
+
+  QA preview, not tracked (no flag call, no events): ?hp_video=video | control, remembered for the tab; ?hp_video=off clears it.
+
+  Events (all with hp_video_variant):
+    Homepage Video Spot Reached  once per page, both arms, when the spot where the video sits comes on screen
+    Homepage Video Played        once per page, first time it starts (muted autoplay)
+    Homepage Video Unmuted       visitor tapped "Tap for sound"
+    Homepage Video Progress      percent 25|50|75|100 of the with-sound play, once each per page
+{%- enddoc -%}
+
+{% comment %} TBG custom code {% endcomment %}
+<style>
+  html:not([data-hp-video="video"]) .tbg-ab-hp-video { display: none !important; }
+</style>
+
+{% comment %} TBG custom code {% endcomment %}
+<script>
+  {%- if request.design_mode %}
+  // Theme editor: always show the video so it can be edited
+  document.documentElement.dataset.hpVideo = 'video';
+  {%- else %}
+  (function () {
+    const FLAG = 'homepage-video';
+    let qa = null;
+    try {
+      const param = new URLSearchParams(location.search).get('hp_video');
+      if (param === 'off') sessionStorage.removeItem('tbg_hp_video_qa');
+      else if (param) sessionStorage.setItem('tbg_hp_video_qa', param);
+      qa = sessionStorage.getItem('tbg_hp_video_qa');
+    } catch (e) {}
+    if (qa) {
+      if (qa === 'video') document.documentElement.dataset.hpVideo = 'video';
+      return;
+    }
+
+    // Resolve the flag once (this call is the experiment exposure). PostHog may still be loading, so poll for it (~20s max).
+    let variant = null;
+    const waiting = [];
+    (function waitForPosthog(tries) {
+      const ph = window.posthog;
+      if (ph && typeof ph.onFeatureFlags === 'function') {
+        ph.onFeatureFlags(() => {
+          if (variant) return;
+          variant = window.posthog.getFeatureFlag(FLAG) === 'video' ? 'video' : 'control';
+          if (variant === 'video') document.documentElement.dataset.hpVideo = 'video';
+          while (waiting.length) waiting.shift()();
+        });
+        return;
+      }
+      if (tries < 400) setTimeout(() => waitForPosthog(tries + 1), 50);
+    })(0);
+
+    function send(name, props) {
+      const go = () => {
+        try { window.posthog.capture(name, Object.assign({ hp_video_variant: variant }, props || {})); } catch (e) {}
+      };
+      if (variant) go(); else waiting.push(go);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!('IntersectionObserver' in window)) return;
+
+      // Both arms: did the visitor scroll as far as the video spot?
+      const spot = document.querySelector('[data-tbg-hp-video-spot]');
+      if (spot) {
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          send('Homepage Video Spot Reached');
+        });
+        io.observe(spot);
+      }
+
+      const video = document.querySelector('[data-tbg-hp-video] video');
+      if (!video) return;
+      let played = false;
+      let withSound = false;
+      const done = new Set();
+      video.addEventListener('playing', () => {
+        if (played) return;
+        played = true;
+        send('Homepage Video Played', { muted: video.muted, video_duration: Math.round(video.duration) || null });
+      });
+      document.addEventListener('tbg:hp-video-unmuted', () => {
+        if (withSound) return;
+        withSound = true;
+        send('Homepage Video Unmuted', {});
+      });
+      video.addEventListener('timeupdate', () => {
+        if (!withSound || !video.duration) return;
+        const pct = (video.currentTime / video.duration) * 100;
+        [25, 50, 75, 100].forEach((mark) => {
+          if (done.has(mark) || pct < (mark === 100 ? 98 : mark)) return;
+          done.add(mark);
+          send('Homepage Video Progress', { percent: mark, video_duration: Math.round(video.duration) });
+        });
+      });
+    });
+  })();
+  {%- endif %}
+</script>

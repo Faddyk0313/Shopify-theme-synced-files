@@ -336,7 +336,6 @@
         "enable_video_autoplay": true,
         "enable_video_looping": true,
         "pdp_video_enable": true,
-        "pdp_video_thumbnail": "shopify://shop_images/PDP_THUMBNAIL.png",
         "mobile_layout": "full_width",
         "image_ratio_mobile": "adapt_first",
         "mobile_thumbnail": false,
@@ -699,6 +698,7 @@
     },
     "features_and_benefits_LKQih9": {
       "type": "features-and-benefits",
+      "disabled": true,
       "blocks": {
         "feature_RWqt9t": {
           "type": "feature",

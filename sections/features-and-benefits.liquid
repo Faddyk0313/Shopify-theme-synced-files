@@ -106,7 +106,7 @@
   }
 </style>
 
-<div class="section section--padding tbg-ab-video-section{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded relative{% endif %}">
+<div class="section section--padding{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded relative{% endif %}">
   <div class="page-width{% if section.settings.full_width %} page-width--full{% endif %} relative">
     <div class="fab">
       {%- if section.settings.heading != blank or section.settings.text != blank -%}

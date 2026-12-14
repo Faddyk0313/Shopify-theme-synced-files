@@ -1056,6 +1056,17 @@
         "rounded": false
       }
     },
+    "tbg_homepage_video_Hv7Qx2": {
+      "type": "tbg-homepage-video",
+      "settings": {
+        "video": "shopify://files/videos/Titan Elevate 3.0 Tech Breakdown 1080p (shopify).mp4",
+        "poster": "shopify://shop_images/adam_thumbnail_youtube_ef6f13f8-af1d-44c2-b3db-d1e6bdde2df7.png",
+        "caption": "",
+        "max_width": 1000,
+        "padding_top": 16,
+        "padding_bottom": 28
+      }
+    },
     "portfolio_custom_pKEPkB": {
       "type": "portfolio-custom",
       "blocks": {
@@ -2218,6 +2229,7 @@
     "size_based_products_6ab66e",
     "featured_collection_8C74HH",
     "custom_rich_text_XqwCi6",
+    "tbg_homepage_video_Hv7Qx2",
     "portfolio_custom_pKEPkB",
     "image_with_text_overlay_D63Y7B",
     "custom_rich_text_z9ewr3",

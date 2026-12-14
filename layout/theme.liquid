@@ -46,9 +46,9 @@
 
     <link rel="stylesheet" href="{{ 'apps.css' | asset_url }}" media="print" fetchpriority="low" onload="this.media='all'">
 
-    {% comment %} TBG custom code - PostHog PDP video A/B test gate (before paint) {% endcomment %}
-    {%- if template.name == 'product' -%}
-      {%- render 'tbg-pdp-video-experiment' -%}
+    {% comment %} TBG custom code - PostHog homepage video A/B test gate (before paint) {% endcomment %}
+    {%- if template.name == 'index' -%}
+      {%- render 'tbg-homepage-video-experiment' -%}
     {%- endif -%}
 
     {{ content_for_header }}
@@ -78,7 +78,7 @@
     {% render 'wsg-custom' %}
     {%- comment -%} PostHog T5 sizing events {%- endcomment -%}
     {%- render 'tbg-size-tracking' -%}
-    {%- comment -%} TBG custom code: PostHog loader (early on video-in-pdp test templates) {%- endcomment -%}
+    {%- comment -%} TBG custom code: PostHog loader (early on the homepage, for the homepage video test) {%- endcomment -%}
     {%- render 'tbg-posthog-init' -%}
 
     {% if template contains 'product' and product.tags contains 'private' %}

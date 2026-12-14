@@ -1,0 +1,196 @@
+{% comment %}
+  TBG custom code - Homepage video (PostHog experiment "homepage-video", Dec 2026).
+  Placed right under the "Not all neck guards are created equal" text on the homepage.
+  Hidden by default (control). snippets/tbg-homepage-video-experiment.liquid shows it for the "video" variant.
+  Plays muted when at least half of it is on screen, pauses when it leaves. "Tap for sound" restarts it from the start with sound and native controls.
+  The video only starts loading when it comes near the screen, and never in control (display: none).
+  The [data-tbg-hp-video-spot] marker is outside the hidden part, so "Homepage Video Spot Reached" fires in both arms.
+{% endcomment %}
+{%- liquid
+  assign hpv_video = section.settings.video
+  assign hpv_mp4 = ''
+  assign hpv_hls = ''
+  assign hpv_poster = section.settings.poster | default: hpv_video.preview_image
+
+  if hpv_video != blank
+    # Shopify transcodes picked videos: HLS (adaptive) + mp4 renditions. Use the best mp4 up to 720p.
+    assign hpv_best_h = 0
+    for source in hpv_video.sources
+      if source.format == 'm3u8'
+        assign hpv_hls = source.url
+      elsif source.format == 'mp4' and source.height <= 720 and source.height > hpv_best_h
+        assign hpv_mp4 = source.url
+        assign hpv_best_h = source.height
+      endif
+    endfor
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+  #shopify-section-{{ section.id }} .hpv__video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; box-shadow: 0 6px 20px rgb(0 0 0 / .12); }
+  #shopify-section-{{ section.id }} .hpv__video video,
+  #shopify-section-{{ section.id }} .hpv__poster img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #shopify-section-{{ section.id }} .hpv__video video { object-fit: contain; }
+  #shopify-section-{{ section.id }} .hpv__poster { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity var(--animation-short); }
+  #shopify-section-{{ section.id }} .hpv__poster img { object-fit: cover; }
+  #shopify-section-{{ section.id }} .hpv__video.is-playing .hpv__poster { opacity: 0; }
+  #shopify-section-{{ section.id }} .hpv__sound {
+    position: absolute; z-index: 2; inset-inline-end: 12px; inset-block-end: 12px;
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    font: 600 14px/1 var(--font-body-family, sans-serif); color: #fff; background: rgb(0 0 0 / .65); backdrop-filter: blur(4px); cursor: pointer;
+  }
+  #shopify-section-{{ section.id }} .hpv__sound svg { width: 18px; height: 18px; }
+  #shopify-section-{{ section.id }} .hpv__video.is-unmuted .hpv__sound { display: none; }
+  #shopify-section-{{ section.id }} .hpv__caption { margin-top: var(--sp-3); text-align: center; font-size: 15px; }
+  @media screen and (min-width: 1024px) {
+    #shopify-section-{{ section.id }} .hpv { max-width: {{ section.settings.max_width }}px; margin-inline: auto; }
+  }
+</style>
+
+<div data-tbg-hp-video-spot aria-hidden="true" style="height:1px"></div>
+<div class="tbg-ab-hp-video section section--padding">
+  <div class="page-width relative">
+    <div class="hpv">
+      <div class="hpv__video" data-tbg-hp-video>
+        {%- if hpv_mp4 != '' or hpv_hls != '' -%}
+          <video playsinline muted loop preload="none" controlslist="nodownload" disablepictureinpicture
+            {%- if hpv_hls != '' %} data-src-hls="{{ hpv_hls }}"{% endif -%}
+            {%- if hpv_mp4 != '' %} data-src-mp4="{{ hpv_mp4 }}"{% endif -%}
+          ></video>
+        {%- endif -%}
+        {%- if hpv_poster != blank -%}
+          <div class="hpv__poster">
+            {{- hpv_poster | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 1024px) 1000px, 100vw', widths: '600,900,1200,1600', alt: '' -}}
+          </div>
+        {%- endif -%}
+        <button type="button" class="hpv__sound" aria-label="Play with sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+          Tap for sound
+        </button>
+      </div>
+      {%- if section.settings.caption != blank -%}
+        <div class="hpv__caption rte">{{ section.settings.caption }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+  // TBG custom code: muted autoplay on view, tap for sound. Tracking lives in snippets/tbg-homepage-video-experiment.liquid.
+  (function () {
+    const box = document.querySelector('#shopify-section-{{ section.id }} [data-tbg-hp-video]');
+    const video = box && box.querySelector('video');
+    if (!video) return;
+    const button = box.querySelector('.hpv__sound');
+    let loaded = false;
+
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      // Safari plays HLS natively; other browsers use the mp4
+      const hls = video.dataset.srcHls;
+      const mp4 = video.dataset.srcMp4;
+      video.src = hls && video.canPlayType('application/vnd.apple.mpegurl') ? hls : (mp4 || hls);
+      video.preload = 'auto';
+    }
+    function play() {
+      load();
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+
+    video.addEventListener('playing', () => box.classList.add('is-playing'));
+
+    button.addEventListener('click', () => {
+      box.classList.add('is-unmuted');
+      video.muted = false;
+      video.loop = false;
+      video.controls = true;
+      video.currentTime = 0;
+      play();
+      document.dispatchEvent(new CustomEvent('tbg:hp-video-unmuted'));
+    });
+
+    if (!('IntersectionObserver' in window)) return;
+    // Start fetching a little before it is on screen
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) { load(); io.disconnect(); }
+    }, { rootMargin: '300px 0px' }).observe(box);
+    // Play while at least half is visible, pause when scrolled away
+    new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) play();
+        else if (!video.paused) video.pause();
+      });
+    }, { threshold: 0.5 }).observe(box);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "TBG homepage video",
+  "tag": "section",
+  "class": "tbg-hp-video-section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "A/B test: hidden for visitors in the control group (PostHog flag homepage-video). Preview with ?hp_video=video"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Poster image",
+      "info": "Shown until the video starts. Empty = the video's own cover."
+    },
+    {
+      "type": "richtext",
+      "id": "caption",
+      "label": "Caption (optional)"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 600,
+      "max": 1400,
+      "step": 50,
+      "unit": "px",
+      "default": 1000,
+      "label": "Max width on desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16,
+      "label": "t:sections.global.settings.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 28,
+      "label": "t:sections.global.settings.padding_bottom.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "TBG homepage video"
+    }
+  ]
+}
+{% endschema %}
