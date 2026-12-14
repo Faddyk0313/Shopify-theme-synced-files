@@ -123,7 +123,8 @@
     // Play while at least half is visible, pause when scrolled away
     new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) play();
+        // isIntersecting is true for any sliver on screen, so check the ratio itself
+        if (e.isIntersecting && e.intersectionRatio >= 0.5) play();
         else if (!video.paused) video.pause();
       });
     }, { threshold: 0.5 }).observe(box);
