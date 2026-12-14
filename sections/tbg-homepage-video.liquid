@@ -36,16 +36,16 @@
   #shopify-section-{{ section.id }} {
     --section-padding-top: {{ section.settings.padding_top }}px;
     --section-padding-bottom: {{ section.settings.padding_bottom }}px;
-    background: {{ section.settings.color_background }};
+    background: {{ section.settings.color_background }} !important;
   }
-  #shopify-section-{{ section.id }} .section { background: {{ section.settings.color_background }}; }
+  #shopify-section-{{ section.id }} .section { background: {{ section.settings.color_background }} !important; }
   #shopify-section-{{ section.id }} .hpv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-items: center; }
   #shopify-section-{{ section.id }} .hpv__heading { font-family: 'Armourxbd', sans-serif; font-size: {{ section.settings.heading_size_mobile }}px; line-height: 1; text-transform: uppercase; margin: 0; }
   #shopify-section-{{ section.id }} .hpv__text { max-width: 560px; margin-top: var(--sp-4); }
   #shopify-section-{{ section.id }} .hpv__text p { margin: 0; }
   #shopify-section-{{ section.id }} .hpv__video {
     position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000;
-    border-radius: {{ section.settings.radius }}px; box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+    border-radius: {{ section.settings.radius }}px; box-shadow: 0 4px 14px rgb(0 0 0 / .10);
     isolation: isolate;
   }
   #shopify-section-{{ section.id }} .hpv__video video,
@@ -58,11 +58,12 @@
   #shopify-section-{{ section.id }} .hpv__poster img { object-fit: cover; }
   #shopify-section-{{ section.id }} .hpv__play {
     position: relative; display: flex; align-items: center; justify-content: center;
-    width: 64px; height: 64px; border-radius: 50%; color: #fff; background: rgb(255 255 255 / .3); backdrop-filter: blur(4px);
-    transition: transform var(--animation-short);
+    width: 72px; height: 72px; border-radius: 50%; color: #fff; background: rgb(0 0 0 / .6); backdrop-filter: blur(4px);
+    border: 3px solid #fff; box-shadow: 0 4px 18px rgb(0 0 0 / .45);
+    transition: transform var(--animation-short), background-color var(--animation-short);
   }
   #shopify-section-{{ section.id }} .hpv__play svg { width: 26px; height: 26px; margin-inline-start: 4px; }
-  #shopify-section-{{ section.id }} .hpv__poster:hover .hpv__play { transform: scale(1.08); }
+  #shopify-section-{{ section.id }} .hpv__poster:hover .hpv__play { transform: scale(1.08); background: rgb(0 0 0 / .75); }
   /* Poster shows whenever the video is not playing (before start and when paused) */
   #shopify-section-{{ section.id }} .hpv__video.is-playing .hpv__poster { opacity: 0; pointer-events: none; }
   #shopify-section-{{ section.id }} .hpv__sound {
@@ -78,8 +79,8 @@
     #shopify-section-{{ section.id }} .hpv { grid-template-columns: minmax(0, 1fr) minmax(0, {{ section.settings.video_width }}fr); column-gap: var(--sp-14); }
     #shopify-section-{{ section.id }} .hpv__heading { font-size: min({{ section.settings.heading_size }}px, 4.4vw); }
     #shopify-section-{{ section.id }} .hpv__text { max-width: 580px; margin-top: var(--sp-6); }
-    #shopify-section-{{ section.id }} .hpv__play { width: 88px; height: 88px; }
-    #shopify-section-{{ section.id }} .hpv__play svg { width: 34px; height: 34px; }
+    #shopify-section-{{ section.id }} .hpv__play { width: 96px; height: 96px; }
+    #shopify-section-{{ section.id }} .hpv__play svg { width: 38px; height: 38px; }
   }
   @media screen and (min-width: 1500px) {
     #shopify-section-{{ section.id }} .hpv__heading { font-size: {{ section.settings.heading_size | plus: 30 }}px; }
