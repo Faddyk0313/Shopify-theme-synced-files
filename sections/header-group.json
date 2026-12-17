@@ -17,6 +17,18 @@
         "announcement-1": {
           "type": "announcement",
           "settings": {
+            "icon": "none",
+            "text": "🎄 Order today for Christmas delivery",
+            "link": "shopify://policies/shipping-policy",
+            "hide_icon_mobile": true,
+            "text_mobile": "",
+            "highlighted_text": "none",
+            "highlighted_scribble": "circle"
+          }
+        },
+        "announcement_PgBk7N": {
+          "type": "announcement",
+          "settings": {
             "icon": "truck",
             "text": "Free Shipping & Returns $100+",
             "link": "shopify://policies/shipping-policy",
@@ -54,6 +66,7 @@
       },
       "block_order": [
         "announcement-1",
+        "announcement_PgBk7N",
         "announcement_eLjGPa",
         "announcement-2"
       ],
