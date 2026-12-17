@@ -654,6 +654,7 @@
         },
         "liquid_XtMENV": {
           "type": "liquid",
+          "disabled": true,
           "settings": {
             "liquid": "<script src=\"https://js.hsforms.net/forms/embed/46588550.js\" defer></script>\n<div class=\"hs-form-frame\" data-region=\"na1\" data-form-id=\"31814366-f449-4df1-9767-d6e74490c21e\" data-portal-id=\"46588550\"></div>"
           }
@@ -664,6 +665,7 @@
         "text_PrF9ne",
         "liquid_XtMENV"
       ],
+      "disabled": true,
       "name": "Rich text",
       "settings": {
         "text_alignment": "left",
@@ -738,6 +740,7 @@
         "text_Th6LPW",
         "liquid_YEF9Ra"
       ],
+      "disabled": true,
       "name": "Rich text",
       "settings": {
         "text_alignment": "left",
