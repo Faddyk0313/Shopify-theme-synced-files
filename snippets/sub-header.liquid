@@ -294,6 +294,8 @@
         var minPriceCents = 3500;
         var monthlyThresholdCents = 5000;
         var currencyCode = {{ cart.currency.iso_code | default: shop.currency | json }};
+        // TBG custom code: show currency code (not bold) after amount for non-US shoppers when setting on
+        var showCurrencyCode = {% if settings.currency_code_enabled and cart.currency.iso_code != 'USD' %}true{% else %}false{% endif %};
 
         window.TBGCustomInstallments = window.TBGCustomInstallments || {};
         if (window.TBGCustomInstallments[customInstallmentId]) return;
@@ -523,10 +525,19 @@
             return;
           }
 
+          // TBG custom code: currency code outside <strong> so it is not bold
+          var installmentAmount = installmentData.amount;
+          var installmentCode = '';
+          if (showCurrencyCode) {
+            installmentAmount = installmentAmount.replace(/[A-Z]{1,3}(?=[€£$])/g, '').replace(/\s*[A-Z]{3}\b/g, '').trim();
+            installmentCode = ' ' + currencyCode;
+          }
+
           customLine.innerHTML =
             'or from <strong>' +
-            installmentData.amount +
+            installmentAmount +
             '</strong>' +
+            installmentCode +
             installmentData.suffix +
             '<button type="button" class="tbg-installment-trigger" aria-label="Learn more about payment options">' +
               '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">' +

@@ -620,7 +620,8 @@
                             <span class="sr-only">{{ 'products.price.regular_price' | t }}</span>
                             <span class="price__sale inline-flex items-center h-auto relative">
                               {%- liquid
-                                if settings.currency_code_enabled
+                                # TBG custom code: hide currency code (USD) for US shoppers
+                                if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                   echo variant_price_compare | money_with_currency
                                 else
                                   echo variant_price_compare | money
@@ -633,7 +634,8 @@
                           {%- if product.selected_or_first_available_variant.quantity_price_breaks.size > 0 -%}
                             {%- if current_qty_for_volume_pricing < volume_pricing_array.last.minimum_quantity -%}
                               {%- liquid
-                                if settings.currency_code_enabled
+                                # TBG custom code: hide currency code (USD) for US shoppers
+                                if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                   assign variant_price = product.selected_or_first_available_variant.price | money_with_currency
                                 else
                                   assign variant_price = product.selected_or_first_available_variant.price | money
@@ -646,7 +648,8 @@
                               {%- for price_break in volume_pricing_array -%}
                                 {%- if current_qty_for_volume_pricing >= price_break.minimum_quantity -%}
                                   {%- liquid
-                                    if settings.currency_code_enabled
+                                    # TBG custom code: hide currency code (USD) for US shoppers
+                                    if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                       assign price_break_price = price_break.price | money_with_currency
                                     else
                                       assign price_break_price = price_break.price | money
@@ -662,7 +665,8 @@
                           {%- else -%}
                             <span class="price-per-item--current price__regular whitespace-nowrap">
                               {%- liquid
-                                if settings.currency_code_enabled
+                                # TBG custom code: hide currency code (USD) for US shoppers
+                                if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                   assign variant_price = product.selected_or_first_available_variant.price | money_with_currency
                                 else
                                   assign variant_price = product.selected_or_first_available_variant.price | money
@@ -706,7 +710,8 @@
                         <li class="text-sm flex gap-2d5 justify-between">
                           <span class="font-medium">{{ product.selected_or_first_available_variant.quantity_rule.min }}+</span>
                           {%- liquid
-                            if settings.currency_code_enabled
+                            # TBG custom code: hide currency code (USD) for US shoppers
+                            if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                               assign variant_price = product.selected_or_first_available_variant.price | money_with_currency
                             else
                               assign variant_price = product.selected_or_first_available_variant.price | money
@@ -718,7 +723,8 @@
                         </li>
                         {%- for price_break in product.selected_or_first_available_variant.quantity_price_breaks -%}
                           {%- liquid
-                            if settings.currency_code_enabled
+                            # TBG custom code: hide currency code (USD) for US shoppers
+                            if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                               assign price_break_price = price_break.price | money_with_currency
                             else
                               assign price_break_price = price_break.price | money

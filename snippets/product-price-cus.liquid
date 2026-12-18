@@ -19,6 +19,14 @@
      use_variant: true
   %}
 {%- enddoc -%}
+{%- comment -%} TBG custom code: wrap currency code in span so it is not bold/big {%- endcomment -%}
+{%- liquid
+  assign tbg_cc_find = ' ' | append: cart.currency.iso_code
+  assign tbg_cc_html = ' <span class="tbg-currency-code">' | append: cart.currency.iso_code | append: '</span>'
+-%}
+<style>
+  .tbg-currency-code { font-size: 1.2rem; font-family: 'Inter', sans-serif; font-weight: 500; }
+</style>
 
 
 {%- comment -%}TBG Custom Code{%- endcomment -%}
@@ -77,22 +85,25 @@
     {%- liquid
       if product.quantity_price_breaks_configured? != true or skip_to_price
         if target == product and product.price_varies
-          if settings.currency_code_enabled
-            assign price_min = product.price_min | money_with_currency
+          # TBG custom code: hide currency code (USD) for US shoppers
+          if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
+            assign price_min = product.price_min | money_with_currency | replace: tbg_cc_find, tbg_cc_html
           else
             assign price_min = product.price_min | money
           endif
           echo 'products.price.from_price_html' | t: price: price_min
         else
-          if settings.currency_code_enabled
-            echo price | money_with_currency
+          # TBG custom code: hide currency code (USD) for US shoppers
+          if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
+            echo price | money_with_currency | replace: tbg_cc_find, tbg_cc_html
           else
             echo price | money
           endif
         endif
       else
-        if settings.currency_code_enabled
-          assign price_min = product.price_min | money_with_currency
+        # TBG custom code: hide currency code (USD) for US shoppers
+        if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
+          assign price_min = product.price_min | money_with_currency | replace: tbg_cc_find, tbg_cc_html
         else
           assign price_min = product.price_min | money
         endif
@@ -105,8 +116,9 @@
     <span class="sr-only">{{ 'products.price.regular_price' | t }}</span>
     <span class="price__sale inline-flex items-center h-auto relative">
       {%- liquid
-        if settings.currency_code_enabled
-          echo compare_at_price | money_with_currency
+        # TBG custom code: hide currency code (USD) for US shoppers
+        if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
+          echo compare_at_price | money_with_currency | replace: tbg_cc_find, tbg_cc_html
         else
           echo compare_at_price | money
         endif

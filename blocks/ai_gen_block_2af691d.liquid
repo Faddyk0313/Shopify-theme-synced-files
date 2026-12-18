@@ -265,7 +265,8 @@
                 </div>
                 
                 <div class="ai-product-carousel-price-{{ ai_gen_id }}">
-                  {{ product.price | money }}
+                  {%- comment -%} TBG custom code: currency code for non-US shoppers when setting on {%- endcomment -%}
+                  {%- if settings.currency_code_enabled and cart.currency.iso_code != 'USD' -%}{{ product.price | money_with_currency }}{%- else -%}{{ product.price | money }}{%- endif -%}
                 </div>
               </div>
             </div>

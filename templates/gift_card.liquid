@@ -80,7 +80,8 @@
                 </div>
                 <div class="giftcard__amount absolute bottom-0 font-bold title-sm">
                   {%- liquid
-                    if settings.currency_code_enabled
+                    # TBG custom code: hide currency code (USD) for US shoppers
+                    if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                       echo gift_card.balance | money_with_currency
                     else
                       echo gift_card.balance | money
