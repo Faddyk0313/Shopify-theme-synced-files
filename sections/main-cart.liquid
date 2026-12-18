@@ -662,7 +662,8 @@
                                   <div class="price{% if item.original_price != item.final_price %} price--on-sale{% endif %} text-sm flex flex-wrap gap-1d5">
                                     {%- liquid
                                       assign money_price = item.original_price | money
-                                      if settings.currency_code_enabled
+                                      # TBG custom code: hide currency code (USD) for US shoppers
+                                      if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                         assign money_price = item.original_price | money_with_currency
                                       endif
                                     -%}
@@ -672,7 +673,8 @@
                                       <span class="sr-only">{{ 'products.price.sale_price' | t }}</span>
                                       <span class="price__regular whitespace-nowrap">
                                         {%- liquid
-                                          if settings.currency_code_enabled
+                                          # TBG custom code: hide currency code (USD) for US shoppers
+                                          if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                             echo item.final_price | money_with_currency
                                           else
                                             echo item.final_price | money
@@ -723,7 +725,8 @@
                                   {% comment %} <div class="cart-item-card__line-total text-right">
                                     <span class="price text-base-xl">
                                       {%- liquid
-                                        if settings.currency_code_enabled
+                                        # TBG custom code: hide currency code (USD) for US shoppers
+                                        if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                           echo item.final_line_price | money_with_currency
                                         else
                                           echo item.final_line_price | money
@@ -905,7 +908,8 @@
                           <div class="price{% if item.original_price != item.final_price %} price--on-sale{% endif %} text-sm flex flex-wrap gap-1d5">
                             {%- liquid
                               assign money_price = item.original_price | money
-                              if settings.currency_code_enabled
+                              # TBG custom code: hide currency code (USD) for US shoppers
+                              if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                 assign money_price = item.original_price | money_with_currency
                               endif
                             -%}
@@ -915,7 +919,8 @@
                               <span class="sr-only">{{ 'products.price.sale_price' | t }}</span>
                               <span class="price__regular whitespace-nowrap">
                                 {%- liquid
-                                  if settings.currency_code_enabled
+                                  # TBG custom code: hide currency code (USD) for US shoppers
+                                  if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                     echo item.final_price | money_with_currency
                                   else
                                     echo item.final_price | money
@@ -966,7 +971,8 @@
                           {% comment %} <div class="cart-item-card__line-total text-right">
                             <span class="price text-base-xl">
                               {%- liquid
-                                if settings.currency_code_enabled
+                                # TBG custom code: hide currency code (USD) for US shoppers
+                                if settings.currency_code_enabled and cart.currency.iso_code != 'USD'
                                   echo item.final_line_price | money_with_currency
                                 else
                                   echo item.final_line_price | money

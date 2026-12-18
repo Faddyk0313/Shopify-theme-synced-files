@@ -90,9 +90,16 @@
   };
 
   theme.settings = {
+    {%- comment -%} TBG custom code: hide USD code for US shoppers; CAD shoppers get explicit "CAD" in JS-rendered prices {%- endcomment -%}
+    {%- if cart.currency.iso_code == 'CAD' -%}
+    moneyFormat: "{% raw %}${{amount}}{% endraw %}",
+    moneyWithCurrencyFormat: "{% raw %}${{amount}} <span class=\"tbg-currency-code\">CAD</span>{% endraw %}",
+    currencyCodeEnabled: {{ settings.currency_code_enabled | json }},
+    {%- else -%}
     moneyFormat: {{ shop.money_format | json }},
     moneyWithCurrencyFormat: {{ shop.money_with_currency_format | json }},
-    currencyCodeEnabled: {{ settings.currency_code_enabled | json }},
+    currencyCodeEnabled: {% if cart.currency.iso_code == 'USD' %}false{% else %}{{ settings.currency_code_enabled | json }}{% endif %},
+    {%- endif %}
     externalLinksNewTab: {{ settings.external_links_new_tab | json }},
     cartType: {{ settings.cart_type | json }},
     searchType: {{ settings.search_type | json }},
