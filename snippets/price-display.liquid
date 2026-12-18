@@ -1,11 +1,8 @@
-{%- comment -%} TBG custom code: wrap currency code in span so it is not bold/big {%- endcomment -%}
+{%- comment -%} TBG custom code: wrap currency code in span (styled on PDP sub-header only) {%- endcomment -%}
 {%- liquid
   assign tbg_cc_find = ' ' | append: cart.currency.iso_code
   assign tbg_cc_html = ' <span class="tbg-currency-code">' | append: cart.currency.iso_code | append: '</span>'
 -%}
-<style>
-  .tbg-currency-code { font-size: 1.2rem; font-family: 'Inter', sans-serif; font-weight: 500; }
-</style>
 <style>
     .diagonal-strike::after {
     content: "";
