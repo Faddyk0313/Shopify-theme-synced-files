@@ -751,11 +751,8 @@
       "settings": {
         "heading": "SHOP BY SIZE",
         "heading_size": "title-md",
-        "heading_alignment": "text-center md:items-center",
         "heading_tag": "h2",
-        "tagline": "In Stock, Ready to Ship",
-        "button-text": "Select your size",
-        "preselected_size": "",
+        "button-text": "Select your Titan size",
         "heading_2": "IN STOCK BATTLEGEAR IN SIZE",
         "source_collections": [],
         "heading_size_2": "title-sm",
@@ -764,19 +761,69 @@
         "heading_2_template": "{size} BATTLEGEAR IN STOCK",
         "show_size_in_heading": true,
         "subheading_2": "",
-        "color_background_carousel": "#f2f2f2",
+        "color_background_carousel": "#000000",
         "columns": 5,
         "carousel_on_desktop": false,
         "columns_mobile": "2",
         "swipe_on_mobile": false,
-        "color_text": "",
-        "color_background": "#d8f800",
+        "color_text": "#ffffff",
+        "color_background": "#000000",
         "padding_top": 20,
         "padding_bottom": 20,
         "divider": false,
         "full_width": false,
-        "rounded": false
-      }
+        "rounded": false,
+        "color_text_carousel": "#ffffff"
+      },
+      "blocks": {
+        "brand_bauer": {
+          "type": "brand",
+          "settings": {
+            "brand": "Bauer",
+            "map": "YTH XS = YTH-SM\nYTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR XXL = SR-2XL",
+            "fit": "Titan - more athletic through the body"
+          }
+        },
+        "brand_ccm": {
+          "type": "brand",
+          "settings": {
+            "brand": "CCM",
+            "map": "YTH XS = YTH-SM\nYTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR 2XL = SR-2XL",
+            "fit": "Titan - more relaxed through the body"
+          }
+        },
+        "brand_shockdoctor": {
+          "type": "brand",
+          "settings": {
+            "brand": "ShockDoctor",
+            "map": "Youth S = YTH-MD\nYouth M = YTH-LG\nYouth L = YTH-XL\nAdult XS = SR-SM\nAdult S = SR-MD\nAdult M = SR-LG\nAdult L = SR-XL\nAdult XL = SR-2XL\nAdult XXL = SR-2XL",
+            "fit": "Titan - more relaxed through the body"
+          }
+        },
+        "brand_warroad": {
+          "type": "brand",
+          "settings": {
+            "brand": "Warroad",
+            "map": "YTH S (8) = YTH-MD\nYTH M (10-12) = YTH-LG\nYTH L (14) = YTH-XL\nYTH XL (16) = SR-SM\nSR XS = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR 2XL = SR-3XL",
+            "fit": "Titan - similar through the body"
+          }
+        },
+        "brand_aycane": {
+          "type": "brand",
+          "settings": {
+            "brand": "Aycane",
+            "map": "YTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR XXL = SR-3XL",
+            "fit": "Titan - similar through the body"
+          }
+        }
+      },
+      "block_order": [
+        "brand_bauer",
+        "brand_ccm",
+        "brand_shockdoctor",
+        "brand_warroad",
+        "brand_aycane"
+      ]
     },
     "featured_collection_8C74HH": {
       "type": "featured-collection",

@@ -335,6 +335,25 @@
       var t = e.target;
       if (!t || !t.matches) return;
 
+      // TBG custom code: Shop By Size section (Know your size / Find my size selects).
+      if (e.isTrusted && t.matches('select[data-sbs-know], select[data-sbs-size]') && t.value) {
+        var isFind = t.matches('[data-sbs-size]');
+        var brandSel = isFind ? t.closest('.size-selection-container').querySelector('[data-sbs-brand]') : null;
+        var props = {
+          size: t.value,
+          age_group: ageGroup(t.value),
+          location: 'size_filter',
+          size_source: isFind ? 'find_my_size' : 'know_your_size',
+          page_type: document.body.classList.contains('template-collection') ? 'collection' : 'index'
+        };
+        if (isFind) {
+          props.from_brand = brandSel && brandSel.selectedIndex > 0 ? brandSel.options[brandSel.selectedIndex].text : null;
+          props.from_size = t.options[t.selectedIndex].text;
+        }
+        send('Size Selector Option Clicked', props);
+        return;
+      }
+
       if (e.isTrusted && t.matches('select[data-size-select]')) {
         var o = t.options[t.selectedIndex];
         var cSize = o ? (o.textContent || '').trim() : null;

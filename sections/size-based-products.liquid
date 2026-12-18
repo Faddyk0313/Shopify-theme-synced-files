@@ -1,3 +1,28 @@
+{%- comment -%}
+  TBG custom code: Shop By Size (Dec 2026 redesign).
+  Know your size: pick a Titan size -> Shop button links to the Youth/Senior collection filtered by that size.
+  Find my size: pick another brand + its size -> mapped Titan size (brand blocks) -> same Shop link.
+  Only one panel is active at a time. The active Titan size is saved as localStorage `userSize`
+  (shared with PDP / product cards) and drives the in-stock carousel below.
+  On load, a stored `userSize` preselects Know your size and shows the carousel.
+  Previous version kept in sections/size-based-products-legacy.liquid.
+{%- endcomment -%}
+
+{%- liquid
+  assign titan_sizes = 'YTH-XS,YTH-SM,YTH-MD,YTH-LG,YTH-XL,SR-XS,SR-SM,SR-MD,SR-LG,SR-XL,SR-2XL,SR-3XL' | split: ','
+
+  assign youth_collection = section.settings.youth_collection | default: collections['youth-battlegear']
+  assign senior_collection = section.settings.senior_collection | default: collections['senior-battlegear']
+  assign youth_url = youth_collection.url | default: '/collections/youth-battlegear'
+  assign senior_url = senior_collection.url | default: '/collections/senior-battlegear'
+
+  assign shop_label = section.settings.shop_label | default: 'Shop'
+  assign accent = section.settings.color_accent | default: '#e2fb31'
+  assign carousel_bg = section.settings.color_background_carousel | default: '#000000'
+  assign carousel_text = section.settings.color_text_carousel | default: '#ffffff'
+  assign desktop_image = section.settings.image
+-%}
+
 <style>
   #shopify-section-{{ section.id }} {
     --section-padding-top: {{ section.settings.padding_top }}px;
@@ -5,146 +30,192 @@
     {%- render 'section-variables', section: section -%}
   }
 
-  #shopify-section-{{ section.id }} .title-wrapper {
-    margin-bottom: var(--sp-4) !important;
-  }
-
-  .size-products-container .product-card[data-sizes] {
-    display: none;
-  }
-
-  @media (min-width: 786px) {
-    .size-products-container .product-card.show {
-      margin-top: 2rem !important;
-    }
-  }
-
-  .size-products-container .product-card.show {
-    display: block;
-  }
-
-  /* Custom Size Selector Styles */
-  .custom-size-selector-{{ section.id }} .trigger {
-    background-color: black;
-    border-radius: 10px;
-    color: white;
-    padding: 1rem;
-    cursor: pointer;
-    min-width: 170px;
-    text-align: center;
-    user-select: none;
-  }
-  .custom-size-selector-{{ section.id }} .options {
-    background-color: black;
-    border-radius: 10px;
-    color: white;
-    max-height: 0;
-    {% comment %} max-width: 0; {% endcomment %}
-    position: absolute;
-    top: 5px;
-    left: 5px;
+  /* TBG custom code: Shop By Size banner */
+  #sbs-{{ section.id }} {
+    --sbs-accent: {{ accent }};
+    --sbs-gap: 2rem;
+    --sbs-h: 3.5rem;
     overflow: hidden;
-    transition: all 0.2s ease-in-out;
-    z-index: 100;
   }
-  .custom-size-selector-{{ section.id }} .options.show {
-    padding: 1.5rem !important;
-    padding-bottom: 0.7rem;
-    max-height: 600px !important;
-    {% comment %} max-width: 180px !important; {% endcomment %}
-    top: 0px;
-    left: 0px;
-  }
-  .custom-size-selector-{{ section.id }} .options .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 5rem;
-    padding-bottom: 1rem;
-  }
-  .custom-size-selector-{{ section.id }} .options .title {
-    font-size: 15px;
-    color: gray;
-    font-weight: 600;
-  }
-  .custom-size-selector-{{ section.id }} .close-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: white;
-    padding: 0.4rem;
-    border-radius: 20px;
-    color: black;
-    cursor: pointer;
-    border: none;
-    transition: all 0.3s ease-in-out;
-  }
-  .custom-size-selector-{{ section.id }} .close-btn:hover {
-    transform: scale(1.1);
-  }
-  .custom-size-selector-{{ section.id }} .options .option {
-    transition: all 0.1s ease-in-out;
-    cursor: pointer;
-    margin-bottom: 0.8rem;
-    font-size: 18px;
-    font-weight: 500;
-  }
-  .custom-size-selector-{{ section.id }} .options .option:hover {
-    text-decoration: underline;
-  }
-  .custom-size-selector-{{ section.id }} .options .option.selected {
-    color: gray;
-  }
-
-  .sizeContainer .title-wrapper {
-    justify-content: center;
-  }
-  #size-products-carousel-{{ section.id }} {
+  /* Desktop only: square image pinned right, full section height (fade to black is baked into the image). */
+  #sbs-{{ section.id }} .sbs__media {
     display: none;
-  }
-
-  /* Carousel Navigation Buttons */
-  /*.carousel-nav-buttons {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-  }
-
-  .carousel-nav-btn {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    border: 1px solid rgb(23,23,23);
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-
-  .carousel-nav-btn:hover {
-    background: rgb(23,23,23);
-    border-color: rgb(23,23,23);
-  }
-
-  .carousel-nav-btn:hover svg {
-    stroke: #fff;
-  }
-
-  .carousel-nav-btn:disabled {
-    opacity: .3;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
     pointer-events: none;
   }
+  #sbs-{{ section.id }} .sbs__media img {
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  @media (min-width: 990px) {
+    #sbs-{{ section.id }} .sbs__media { display: block; }
+  }
+  #sbs-{{ section.id }} .sbs__inner {
+    position: relative;
+    z-index: 1;
+  }
+  #sbs-{{ section.id }} .sbs__content {
+    max-width: 58rem;
+  }
+  #sbs-{{ section.id }} .sbs__heading {
+    margin: 0 0 2.25rem !important;
+    color: inherit;
+  }
 
-  .carousel-nav-btn svg {
-    width: 20px;
-    height: 20px;
-    stroke: rgb(23,23,23);
-    stroke-width: 2;
-    transition: stroke 0.3s ease;
-  }*/
+  #sbs-{{ section.id }} .sbs__panel--know { padding-bottom: 1.75rem; }
+  #sbs-{{ section.id }} .sbs__panel--find {
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(var(--color-foreground) / 0.3);
+  }
+  #sbs-{{ section.id }} .sbs__title {
+    margin: 0 0 0.875rem;
+    color: inherit;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  #sbs-{{ section.id }} .sbs__head {
+    margin: 0 0 0.875rem;
+    line-height: 1.35;
+  }
+  #sbs-{{ section.id }} .sbs__head .sbs__title { display: inline; margin: 0; }
+  #sbs-{{ section.id }} .sbs__sub,
+  #sbs-{{ section.id }} .sbs__sub p { display: inline; margin: 0; }
+  #sbs-{{ section.id }} .sbs__sub::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 1.2em;
+    margin: 0 0.875rem 0 0.75rem;
+    background: currentColor;
+    vertical-align: -0.25em;
+  }
 
+  #sbs-{{ section.id }} .sbs__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sbs-gap);
+  }
+  #sbs-{{ section.id }} .sbs__field { display: flex; flex-direction: column; min-width: 0; }
+
+  #sbs-{{ section.id }} .sbs__select-wrap { position: relative; }
+  #sbs-{{ section.id }} .sbs__select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 1.25rem;
+    top: 50%;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  #sbs-{{ section.id }} .sbs__select {
+    display: block;
+    width: 100%;
+    height: var(--sbs-h);
+    margin: 0;
+    padding: 0 3rem 0 1.125rem;
+    font-family: var(--font-body-family);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    color: inherit;
+    border: 2px solid currentColor;
+    border-radius: 0;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  #sbs-{{ section.id }} .sbs__select option { color: #111; }
+  #sbs-{{ section.id }} .sbs__select:disabled { opacity: 1; cursor: not-allowed; }
+  #sbs-{{ section.id }} .sbs__select:focus-visible,
+  #sbs-{{ section.id }} .sbs__shop:focus-visible,
+  #sbs-{{ section.id }} .sbs__chart:focus-visible {
+    outline: 3px solid var(--sbs-accent);
+    outline-offset: 2px;
+  }
+
+  #sbs-{{ section.id }} .sbs__shop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    height: var(--sbs-h);
+    padding: 0 0.875rem;
+    font-family: var(--font-button-family);
+    font-weight: var(--font-button-weight, 700);
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: #4d4d4d;
+    color: #ffffff;
+    transition: background-color 0.2s, color 0.2s, transform 0.1s;
+  }
+  #sbs-{{ section.id }} .sbs__shop[aria-disabled="true"] { pointer-events: none; }
+  #sbs-{{ section.id }} .sbs__shop:not([aria-disabled]) { background: var(--sbs-accent); color: #000; }
+  #sbs-{{ section.id }} .sbs__shop:not([aria-disabled]):hover { transform: translateY(-1px); }
+  #sbs-{{ section.id }} .sbs__shop .icon { display: none; width: 1.25rem; height: 1.25rem; }
+  #sbs-{{ section.id }} .sbs__shop:not([aria-disabled]) .icon { display: block; }
+
+  #sbs-{{ section.id }} .sbs__fit {
+    max-width: calc((100% * 2 - var(--sbs-gap)) / 3);
+    margin: 1rem 0 0;
+    padding: 0.625rem 1.25rem;
+    line-height: 1.4;
+    border-left: 5px solid var(--sbs-accent);
+    background: rgb(120 125 140 / 0.16);
+  }
+  #sbs-{{ section.id }} .sbs__fit[hidden] { display: none; }
+  #sbs-{{ section.id }} .sbs__fit strong { margin-right: 0.25rem; text-transform: uppercase; }
+  #sbs-{{ section.id }} .sbs__foot { margin-top: 1rem; }
+  #sbs-{{ section.id }} .sbs__chart {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    #sbs-{{ section.id }} { --sbs-gap: 1.25rem; }
+    #sbs-{{ section.id }} .sbs__select { padding: 0 2.5rem 0 0.875rem; }
+    #sbs-{{ section.id }} .sbs__select-wrap::after { right: 1rem; }
+  }
+  @media (min-width: 990px) {
+    #sbs-{{ section.id }} .sbs__content { width: 60%; }
+  }
+  @media (max-width: 767px) {
+    #sbs-{{ section.id }} { --sbs-gap: 0.75rem; --sbs-h: 3rem; }
+    #sbs-{{ section.id }} .sbs__heading { margin-bottom: 1.75rem !important; text-align: center; }
+    #sbs-{{ section.id }} .sbs__panel--know { padding-bottom: 1.375rem; }
+    #sbs-{{ section.id }} .sbs__panel--find { padding-top: 1.375rem; }
+    #sbs-{{ section.id }} .sbs__title { margin-bottom: 0.625rem; }
+    #sbs-{{ section.id }} .sbs__head { margin-bottom: 0.75rem; }
+    #sbs-{{ section.id }} .sbs__sub::before { width: 2px; margin: 0 0.625rem 0 0.5rem; }
+    #sbs-{{ section.id }} .sbs__grid { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+    #sbs-{{ section.id }} .sbs__field--brand { grid-column: 1 / -1; }
+    #sbs-{{ section.id }} .sbs__select { padding: 0 1.75rem 0 0.625rem; }
+    #sbs-{{ section.id }} .sbs__select-wrap::after { right: 0.75rem; width: 0.5rem; height: 0.5rem; }
+    #sbs-{{ section.id }} .sbs__shop { padding: 0 0.5rem; gap: 0.375rem; }
+    #sbs-{{ section.id }} .sbs__shop[aria-disabled="true"] { background: #9b9b9b; color: #111; }
+    #sbs-{{ section.id }} .sbs__fit { max-width: none; padding: 0.625rem 0.875rem; border-left-width: 4px; }
+  }
+
+  /* TBG custom code: carousel */
+  #size-products-carousel-{{ section.id }} .title-wrapper { margin-bottom: var(--sp-4) !important; }
+  .size-products-container .product-card[data-sizes] { display: none; }
+  .size-products-container .product-card.show { display: block; }
+  @media (min-width: 786px) {
+    .size-products-container .product-card.show { margin-top: 2rem !important; }
+  }
   .title-wrapper.with-nav {
     display: flex;
     justify-content: space-between;
@@ -152,33 +223,25 @@
     flex-wrap: wrap;
     gap: 1rem;
   }
-
   @media (max-width: 1024px) {
-    .carousel-nav-buttons {
-      display: none;
-    }
+    .carousel-nav-buttons { display: none; }
   }
-
-  /* Force carousel to scroll */
   #Slider-{{ section.id }} motion-list {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
-
-  #Slider-{{ section.id }} motion-list::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
-  }
-
+  #Slider-{{ section.id }} motion-list::-webkit-scrollbar { display: none; }
   #Slider-{{ section.id }} motion-list .product-card {
     scroll-snap-align: start;
     flex-shrink: 0;
   }
 </style>
 
+{% comment %} Size chart Css {% endcomment %}
 {% comment %} Size chart Css {% endcomment %}
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
@@ -275,37 +338,141 @@
   }
 </style>
 
-<div class="sizeContainerOuter section section--padding{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded relative{% endif %}">
-  <div class="sizeContainer page-width{% if section.settings.full_width %} page-width--full{% endif %} relative">
-    {%- render 'section-heading', section: section -%}
+<div
+  id="sbs-{{ section.id }}"
+  class="sbs section section--padding{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded{% endif %}"
+  data-youth-url="{{ youth_url }}"
+  data-senior-url="{{ senior_url }}"
+  data-filter-params="{{ section.settings.collection_filter_params | escape }}"
+  data-shop-label="{{ shop_label | escape }}"
+>
+  {%- if desktop_image != blank -%}
+    <div class="sbs__media" aria-hidden="true">
+      {{-
+        desktop_image
+        | image_url: width: 1600
+        | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 50vw, 1px', widths: '600,800,1000,1200,1600', alt: ''
+      -}}
+    </div>
+  {%- endif -%}
 
-    <!-- Size Selection Area -->
-    <div class="size-selection-container mb-8">
-      <div class="flex flex-col gap-4">
-        {% comment %}
-          <div style="text-align: center;">
-            <h3 class="text-lg font-medium mb-2">{{ section.settings.tagline }}</h3>
+  <div class="sbs__inner page-width{% if section.settings.full_width %} page-width--full{% endif %}">
+    <div class="sbs__content size-selection-container">
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="sbs__heading heading {{ section.settings.heading_size }}">
+          {{- section.settings.heading -}}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+
+      {%- comment -%} Know your size {%- endcomment -%}
+      <div class="sbs__panel sbs__panel--know">
+        {%- if section.settings.know_title != blank -%}
+          <h3 class="sbs__title heading subtext-lg">{{ section.settings.know_title }}</h3>
+        {%- endif -%}
+        <div class="sbs__grid">
+          <div class="sbs__field">
+            <div class="sbs__select-wrap">
+              <select
+                id="sbs-know-{{ section.id }}"
+                class="sbs__select subtext-md"
+                aria-label="{{ section.settings.know_title | default: 'Titan size' | escape }}"
+                data-sbs-know
+              >
+                <option value="">{{ section.settings['button-text'] | default: 'Select your Titan size' }}</option>
+                {%- for size in titan_sizes -%}
+                  <option value="{{ size }}">{{ size }}</option>
+                {%- endfor -%}
+              </select>
+            </div>
           </div>
-        {% endcomment %}
-        <div style="align-self: center;" class="size-chart-btn flex items-center gap-2">
-          <svg
-            class="icon icon-ruler icon-xs stroke-1"
-            viewBox="0 0 16 16"
-            stroke="currentColor"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12.5 13.5v-3m-3 3v-3m-3 3v-3M4 6.5c1.933 0 3.5-.895 3.5-2s-1.567-2-3.5-2-3.5.895-3.5 2 1.567 2 3.5 2Z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M.5 11.5c0 1.105 1.567 2 3.5 2h11.5v-7H4c-1.933 0-3.5-.895-3.5-2v7Z"></path>
-          </svg>
+          <div class="sbs__field">
+            <a class="sbs__shop subtext-lg" href="{{ youth_url }}" data-sbs-know-shop aria-disabled="true" tabindex="-1">
+              <span data-sbs-shop-text>{{ shop_label }}</span>
+              {%- render 'icon', icon: 'arrow-right' -%}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {%- comment -%} Find my size {%- endcomment -%}
+      <div class="sbs__panel sbs__panel--find">
+        <div class="sbs__head">
+          {%- if section.settings.find_title != blank -%}
+            <h3 class="sbs__title heading subtext-lg">{{ section.settings.find_title }}</h3>
+          {%- endif -%}
+          {%- if section.settings.find_subtitle != blank -%}
+            <div class="sbs__sub subtext-md">{{ section.settings.find_subtitle }}</div>
+          {%- endif -%}
+        </div>
+        <div class="sbs__grid">
+          <div class="sbs__field sbs__field--brand">
+            <div class="sbs__select-wrap">
+              <select
+                id="sbs-brand-{{ section.id }}"
+                class="sbs__select subtext-md"
+                aria-label="{{ section.settings.brand_placeholder | default: 'Select Brand' | escape }}"
+                data-sbs-brand
+              >
+                <option value="">{{ section.settings.brand_placeholder | default: 'Select Brand' }}</option>
+                {%- for block in section.blocks -%}
+                  {%- if block.settings.brand != blank -%}
+                    <option value="{{ forloop.index0 }}">{{ block.settings.brand }}</option>
+                  {%- endif -%}
+                {%- endfor -%}
+              </select>
+            </div>
+          </div>
+          <div class="sbs__field">
+            <div class="sbs__select-wrap">
+              <select
+                id="sbs-size-{{ section.id }}"
+                class="sbs__select subtext-md"
+                aria-label="{{ section.settings.size_placeholder | default: 'Current Size' | escape }}"
+                data-sbs-size
+                disabled
+              >
+                <option value="">{{ section.settings.size_placeholder | default: 'Current Size' }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="sbs__field">
+            <a class="sbs__shop subtext-lg" href="{{ youth_url }}" data-sbs-find-shop aria-disabled="true" tabindex="-1">
+              <span data-sbs-shop-text>{{ shop_label }}</span>
+              {%- render 'icon', icon: 'arrow-right' -%}
+            </a>
+          </div>
+        </div>
+
+        <p class="sbs__fit subtext-md" data-sbs-fit aria-live="polite" hidden>
+          <strong>{{ section.settings.fit_label | default: 'Fit Note:' }}</strong>
+          <span data-sbs-fit-text></span>
+        </p>
+
+        <div class="sbs__foot">
           <button
             type="button"
-            class="link text-sm leading-tight cursor-pointer"
+            class="sbs__chart text-sm"
             aria-controls="SizeChart-{{ section.id }}"
             aria-expanded="false"
           >
-            Size chart
+            {{ section.settings.size_chart_label | default: 'Full size chart' }}
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-sbs-maps>
+    [
+      {%- for block in section.blocks -%}
+        {"brand": {{ block.settings.brand | json }}, "map": {{ block.settings.map | json }}, "fit": {{ block.settings.fit | json }}}
+        {%- unless forloop.last %},{% endunless -%}
+      {%- endfor -%}
+    ]
+  </script>
+</div>
+
+{%- comment -%} TBG custom code: size chart drawer (kept outside the banner so overflow/stacking never clips it) {%- endcomment -%}
           <x-modal
             id="SizeChart-{{ section.id }}"
             class="x-modal drawer z-30 fixed bottom-0 left-0 h-full w-full pointer-events-none"
@@ -450,158 +617,31 @@
               </div>
             </div>
           </x-modal>
-        </div>
-        <div class="flex-shrink-0 flex flex-row items-center gap-4 md:gap-8" style="justify-content: center;">
-          <div class="custom-size-selector-{{ section.id }}" style="position: relative">
-            <div class="trigger" id="size-trigger-{{ section.id }}">{{ section.settings['button-text'] }}</div>
-            <div class="options" id="size-options-{{ section.id }}">
-              <div class="head">
-                <div class="title">Size</div>
-                <button class="close-btn" id="close-btn-{{ section.id }}" type="button">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </div>
-              <div
-                class="option"
-                data-size="YTH-XS"
-                {% if section.settings.preselected_size == 'YTH-XS' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                YTH-XS
-              </div>
-              <div
-                class="option"
-                data-size="YTH-SM"
-                {% if section.settings.preselected_size == 'YTH-SM' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                YTH-SM
-              </div>
-              <div
-                class="option"
-                data-size="YTH-MD"
-                {% if section.settings.preselected_size == 'YTH-MD' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                YTH-MD
-              </div>
-              <div
-                class="option"
-                data-size="YTH-LG"
-                {% if section.settings.preselected_size == 'YTH-LG' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                YTH-LG
-              </div>
-              <div
-                class="option"
-                data-size="YTH-XL"
-                {% if section.settings.preselected_size == 'YTH-XL' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                YTH-XL
-              </div>
-              <div
-                class="option"
-                data-size="SR-SM"
-                {% if section.settings.preselected_size == 'SR-SM' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                SR-SM
-              </div>
-              <div
-                class="option"
-                data-size="SR-MD"
-                {% if section.settings.preselected_size == 'SR-MD' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                SR-MD
-              </div>
-              <div
-                class="option"
-                data-size="SR-LG"
-                {% if section.settings.preselected_size == 'SR-LG' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                SR-LG
-              </div>
-              <div
-                class="option"
-                data-size="SR-XL"
-                {% if section.settings.preselected_size == 'SR-XL' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                SR-XL
-              </div>
-              <div
-                class="option"
-                data-size="SR-2XL"
-                {% if section.settings.preselected_size == 'SR-2XL' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                SR-2XL
-              </div>
-              <div
-                class="option"
-                data-size="SR-3XL"
-                {% if section.settings.preselected_size == 'SR-3XL' %}
-                  data-preselected="true"
-                {% endif %}
-              >
-                SR-3XL
-              </div>
-            </div>
-          </div>
-          <p id="cus_count_prods-{{ section.id }}" class="font-medium text-gray-600"></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- No Products Message -->
-    <div id="no-products-{{ section.id }}" class="no-products-message text-center py-8" style="display: none;">
-      <p class="text-gray-600">
-        {{ section.settings.no_products_text | default: 'Sorry, no products are currently available in this size.' }}
-      </p>
-    </div>
-  </div>
-</div>
 
 <section
   id="size-products-carousel-{{ section.id }}"
-  class="section--padding page-width{% if section.settings.full_width %} page-width--full{% endif %} relative"
-  style="background-color: {{ section.settings.color_background_carousel | default: 'white' }}; padding-bottom: 0 !important;"
+  class="section section--padding relative"
+  {%- comment -%} TBG custom code: light = previous carousel look (#f2f2f2, theme text colors); dark = carousel color settings. {%- endcomment -%}
+  {%- if section.settings.carousel_light -%}
+    style="--color-background: 242 242 242; padding-bottom: 0 !important; display: none;"
+  {%- else -%}
+    style="--color-background: {{ carousel_bg.rgb | default: '0 0 0' }}; --color-foreground: {{ carousel_text.rgb | default: '255 255 255' }}; --color-border: var(--color-foreground) / 0.1; --color-border-dark: var(--color-foreground) / 0.4; --color-border-light: var(--color-foreground) / 0.06; --color-price: var(--color-foreground); padding-bottom: 0 !important; display: none;"
+  {%- endif -%}
 >
-  <div id="size-products-{{ section.id }}" class="size-products-container" style="display: none;">
-    {%- if section.settings.heading_2 != blank or section.settings.subheading_2 != blank -%}
-      <div
-        style="margin-bottom: 0;"
-        class="title-wrapper with-nav{% if section.settings.heading_size_2 == 'title-xl' %} title-wrapper-lg{% endif %} leading-none gap-4 lg:gap-8 {{ section.settings.heading_alignment_2 }} md:justify-between relative z-1"
-      >
-        <div class="heading-content">
-          {%- if section.settings.heading_2 != blank or section.settings.subheading_2 != blank -%}
+  <div class="page-width{% if section.settings.full_width %} page-width--full{% endif %}">
+    <div id="no-products-{{ section.id }}" class="no-products-message text-center py-8" style="display: none;">
+      <p class="subtext-md">
+        {{ section.settings.no_products_text | default: 'Sorry, no products are currently available in this size.' }}
+      </p>
+    </div>
+
+    <div id="size-products-{{ section.id }}" class="size-products-container" style="display: none;">
+      {%- if section.settings.heading_2 != blank or section.settings.subheading_2 != blank -%}
+        <div
+          style="margin-bottom: 0;"
+          class="title-wrapper with-nav{% if section.settings.heading_size_2 == 'title-xl' %} title-wrapper-lg{% endif %} leading-none gap-4 lg:gap-8 {{ section.settings.heading_alignment_2 }} md:justify-between relative z-1"
+        >
+          <div class="heading-content">
             <div class="grid gap-4">
               {%- if section.settings.subheading_2 != blank -%}
                 {%- liquid
@@ -618,69 +658,47 @@
 
               {%- if section.settings.heading_2 != blank -%}
                 <{{ section.settings.heading_tag_2 }} class="heading {{ section.settings.heading_size_2 }}">
-                  <split-words class="split-words block" data-animate="fade-up-large">
-                    <span id="carousel-heading-{{ section.id }}">{{- section.settings.heading_2 -}}</span>
-                  </split-words>
+                  <span id="carousel-heading-{{ section.id }}">{{- section.settings.heading_2 -}}</span>
                 </{{ section.settings.heading_tag_2 }}>
               {%- endif -%}
             </div>
-          {%- endif -%}
+          </div>
 
-          {%- if section.settings.button_label != blank -%}
-            <p>
-              {%- render 'button',
-                style: 'secondary',
-                label: section.settings.button_label,
-                link: section.settings.button_link,
-                external: section.settings.button_external,
-                show_icon: section.settings.button_icon
-              -%}
-            </p>
-          {%- endif -%}
-
-          {%- liquid
-            if section_button != blank
-              echo section_button
-            endif
-          -%}
+          <div class="carousel-nav-buttons indicators hidden lg:flex gap-2d5">
+            <button
+              class="carousel-nav-btn button button--secondary"
+              type="button"
+              is="previous-button"
+              id="carousel-prev-{{ section.id }}"
+              aria-label="Previous"
+            >
+              <span class="btn-fill" data-fill></span>
+              <span class="btn-text">
+                {%- render 'icon', icon: 'chevron-left', class: 'transform' -%}
+              </span>
+            </button>
+            <button
+              class="carousel-nav-btn button button--secondary"
+              type="button"
+              is="next-button"
+              id="carousel-next-{{ section.id }}"
+              aria-label="Next"
+            >
+              <span class="btn-fill" data-fill></span>
+              <span class="btn-text">
+                {%- render 'icon', icon: 'chevron-right', class: 'transform' -%}
+              </span>
+            </button>
+          </div>
         </div>
+      {%- endif -%}
 
-        <!-- Carousel Navigation Buttons -->
-        <div class="carousel-nav-buttons indicators hidden lg:flex gap-2d5">
-          <button
-            class="carousel-nav-btn button button--secondary"
-            type="button"
-            is="previous-button"
-            id="carousel-prev-{{ section.id }}"
-            aria-label="Previous"
-          >
-            <span class="btn-fill" data-fill></span>
-            <span class="btn-text">
-              {%- render 'icon', icon: 'chevron-left', class: 'transform' -%}
-            </span>
-          </button>
-          <button
-            class="carousel-nav-btn button button--secondary"
-            type="button"
-            is="next-button"
-            id="carousel-next-{{ section.id }}"
-            aria-label="Next"
-          >
-            <span class="btn-fill" data-fill></span>
-            <span class="btn-text">
-              {%- render 'icon', icon: 'chevron-right', class: 'transform' -%}
-            </span>
-          </button>
-        </div>
-      </div>
-    {%- endif -%}
-
-    <slider-element
-      id="Slider-{{ section.id }}"
-      class="grid slider{% if section.settings.carousel_on_desktop %} slider--desktop{% endif %}{% if section.settings.swipe_on_mobile %} slider--tablet{% endif %}"
-      selector=".card-grid>.card"
-    >
-      <motion-list class="product-grid card-grid card-grid--{{ section.settings.columns }} mobile:card-grid--{{ section.settings.columns_mobile }} grid">
+      <slider-element
+        id="Slider-{{ section.id }}"
+        class="grid slider{% if section.settings.carousel_on_desktop %} slider--desktop{% endif %}{% if section.settings.swipe_on_mobile %} slider--tablet{% endif %}"
+        selector=".card-grid>.card"
+      >
+        <motion-list class="product-grid card-grid card-grid--{{ section.settings.columns }} mobile:card-grid--{{ section.settings.columns_mobile }} grid">
         {%- assign size_options = 'YTH-XS,YTH-SM,YTH-MD,YTH-LG,YTH-XL,YTH-SM/MD,YTH-LG/XL,SR-XS,SR-SM,SR-MD,SR-LG,SR-XL,SR-2XL,SR-3XL,SR-SM/MD,SR-LG/XL,SR-2XL/3XL'
           | split: ','
         -%}
@@ -845,358 +863,260 @@
         {{- sale_products_markup -}}
         {{- last_chance_products_markup -}}
         {{- neckguard_products_markup -}}
-      </motion-list>
-    </slider-element>
+        </motion-list>
+      </slider-element>
+    </div>
   </div>
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const productsContainer = document.getElementById('size-products-{{ section.id }}');
-    const noProductsElement = document.getElementById('no-products-{{ section.id }}');
-    const trigger = document.getElementById('size-trigger-{{ section.id }}');
-    const optionsContainer = document.getElementById('size-options-{{ section.id }}');
-    const closeBtn = document.getElementById('close-btn-{{ section.id }}');
-    const sizeOptions = document.querySelectorAll('.custom-size-selector-{{ section.id }} .option');
+  /* TBG custom code: Shop By Size behaviour */
+  (function () {
+    var root = document.getElementById('sbs-{{ section.id }}');
+    if (!root) return;
 
-    // Variable to store the currently selected size
-    let currentSelectedSize = null;
-    // Flag to track if this is the initial page load
-    let isInitialLoad = true;
+    var SIZES = {{ titan_sizes | json }};
+    // Single sizes and the combined sizes that also fit them.
+    var COMBINED = {
+      'YTH-SM': ['YTH-SM/MD'], 'YTH-MD': ['YTH-SM/MD'],
+      'YTH-LG': ['YTH-LG/XL'], 'YTH-XL': ['YTH-LG/XL'],
+      'SR-SM': ['SR-SM/MD'], 'SR-MD': ['SR-SM/MD'],
+      'SR-LG': ['SR-LG/XL'], 'SR-XL': ['SR-LG/XL'],
+      'SR-2XL': ['SR-2XL/3XL'], 'SR-3XL': ['SR-2XL/3XL']
+    };
+    var HEADING = {{ section.settings.heading_2 | json }};
+    var HEADING_TEMPLATE = {{ section.settings.heading_2_template | json }};
+    var SHOW_SIZE_IN_HEADING = {{ section.settings.show_size_in_heading | json }};
 
-    // Toggle dropdown open
-    trigger.addEventListener('click', function() {
-      optionsContainer.classList.add('show');
-    });
+    var youthUrl = root.getAttribute('data-youth-url');
+    var seniorUrl = root.getAttribute('data-senior-url');
+    var filterParams = (root.getAttribute('data-filter-params') || '').replace(/^[?&]+/, '');
+    var shopLabel = root.getAttribute('data-shop-label');
 
-    // Close dropdown
-    closeBtn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      optionsContainer.classList.remove('show');
-    });
+    var knowSel = root.querySelector('[data-sbs-know]');
+    var knowShop = root.querySelector('[data-sbs-know-shop]');
+    var brandSel = root.querySelector('[data-sbs-brand]');
+    var sizeSel = root.querySelector('[data-sbs-size]');
+    var findShop = root.querySelector('[data-sbs-find-shop]');
+    var fitBox = root.querySelector('[data-sbs-fit]');
+    var fitText = root.querySelector('[data-sbs-fit-text]');
+    var sizePlaceholder = sizeSel.options[0].text;
 
-    // Close dropdown when clicking outside
-    document.addEventListener('click', function (e) {
-      const customSelector = document.querySelector('.custom-size-selector-{{ section.id }}');
-      if (customSelector && !customSelector.contains(e.target)) {
-        optionsContainer.classList.remove('show');
-      }
-    });
+    var carousel = document.getElementById('size-products-carousel-{{ section.id }}');
+    var productsContainer = document.getElementById('size-products-{{ section.id }}');
+    var noProducts = document.getElementById('no-products-{{ section.id }}');
+    var carouselHeading = document.getElementById('carousel-heading-{{ section.id }}');
 
-    // Function to add variant parameter to product links
-    function updateProductLinks() {
-      if (!currentSelectedSize) return;
+    var maps = [];
+    try { maps = JSON.parse(root.querySelector('[data-sbs-maps]').textContent) || []; } catch (e) {}
 
-      const allProductCards = productsContainer.querySelectorAll('.product-card[data-size-variants]');
-
-      allProductCards.forEach(function(card) {
-        const sizeVariantMap = card.getAttribute('data-size-variants');
-        if (!sizeVariantMap) return;
-
-        // Parse the size-variant mapping (format: "SR-SM:123,SR-MD:456")
-        const variantPairs = sizeVariantMap.split(',');
-        let variantId = null;
-
-        // First try direct match
-        for (let i = 0; i < variantPairs.length; i++) {
-          const [size, vid] = variantPairs[i].split(':');
-          if (size === currentSelectedSize) {
-            variantId = vid;
-            break;
-          }
-        }
-
-        // If no direct match, try combined sizes
-        if (!variantId && sizeMapping[currentSelectedSize]) {
-          const combinedSizes = sizeMapping[currentSelectedSize];
-          for (let j = 0; j < combinedSizes.length; j++) {
-            for (let i = 0; i < variantPairs.length; i++) {
-              const [size, vid] = variantPairs[i].split(':');
-              if (size === combinedSizes[j]) {
-                variantId = vid;
-                break;
-              }
-            }
-            if (variantId) break;
-          }
-        }
-
-        if (variantId) {
-          // Find all links within the product card
-          const links = card.querySelectorAll('a[href*="/products/"]');
-          links.forEach(function(link) {
-            const url = new URL(link.href);
-            // Only update if it's a product page link and doesn't already have a variant
-            if (url.pathname.includes('/products/')) {
-              url.searchParams.set('variant', variantId);
-              url.searchParams.set('size_selected', 'true');
-              link.href = url.toString();
-            }
-          });
-        }
-      });
+    function storeSize(size) {
+      try { localStorage.setItem('userSize', size); } catch (e) {}
+    }
+    function readSize() {
+      try { return localStorage.getItem('userSize') || ''; } catch (e) { return ''; }
     }
 
-    // Map of single sizes to their combined size equivalents
-    const sizeMapping = {
-      'YTH-SM': ['YTH-SM/MD'],
-      'YTH-MD': ['YTH-SM/MD'],
-      'YTH-LG': ['YTH-LG/XL'],
-      'YTH-XL': ['YTH-LG/XL'],
-      'SR-SM': ['SR-SM/MD'],
-      'SR-MD': ['SR-SM/MD'],
-      'SR-LG': ['SR-LG/XL'],
-      'SR-XL': ['SR-LG/XL'],
-      'SR-2XL': ['SR-2XL/3XL'],
-      'SR-3XL': ['SR-2XL/3XL']
-    };
-
-    // Function to check if a product matches the selected size
-    function matchesSelectedSize(productSizes, selectedSize) {
-      // Direct match
-      if (productSizes.includes(selectedSize)) {
-        return true;
+    // A stored size can be a combined one from the PDP (e.g. YTH-SM/MD): use its first part.
+    function normalize(size) {
+      size = (size || '').trim().toUpperCase();
+      if (SIZES.indexOf(size) > -1) return size;
+      if (size.indexOf('/') > -1) {
+        var first = size.split('/')[0];
+        if (SIZES.indexOf(first) > -1) return first;
       }
+      return '';
+    }
 
-      // Check for combined size matches
-      if (sizeMapping[selectedSize]) {
-        const combinedSizes = sizeMapping[selectedSize];
-        for (let i = 0; i < combinedSizes.length; i++) {
-          if (productSizes.includes(combinedSizes[i])) {
-            return true;
-          }
-        }
+    function collectionUrl(size) {
+      var base = size.indexOf('YTH') === 0 ? youthUrl : seniorUrl;
+      var query = (filterParams ? filterParams + '&' : '') + 'filter.v.option.size=' + encodeURIComponent(size);
+      return base + (base.indexOf('?') > -1 ? '&' : '?') + query;
+    }
+
+    function setShop(link, size) {
+      var text = link.querySelector('[data-sbs-shop-text]');
+      if (!size) {
+        text.textContent = shopLabel;
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('tabindex', '-1');
+        link.setAttribute('href', youthUrl);
+        return;
       }
+      text.textContent = shopLabel + ' ' + size;
+      link.setAttribute('href', collectionUrl(size));
+      link.removeAttribute('aria-disabled');
+      link.removeAttribute('tabindex');
+    }
 
+    function fits(productSizes, size) {
+      if (productSizes.indexOf(size) > -1) return true;
+      var combined = COMBINED[size] || [];
+      for (var i = 0; i < combined.length; i++) {
+        if (productSizes.indexOf(combined[i]) > -1) return true;
+      }
       return false;
     }
 
-    // Function to handle size selection
-    function handleSizeSelection(selectedSize) {
-      currentSelectedSize = selectedSize;
-
-      // Save selected size to localStorage
-      if (selectedSize) {
-        localStorage.setItem('userSize', selectedSize);
-      }
-
-      // Update the display text and carousel heading
-      if (selectedSize) {
-        trigger.textContent = selectedSize;
-
-        // Update carousel heading with selected size
-        const carouselHeading = document.getElementById('carousel-heading-{{ section.id }}');
-        {% if section.settings.heading_2_template != blank %}
-          const headingTemplate = '{{ section.settings.heading_2_template }}';
-          if (carouselHeading && headingTemplate.includes('{size}')) {
-            carouselHeading.textContent = headingTemplate.replace('{size}', selectedSize);
+    // Point each card's product links at the variant for the chosen size.
+    function updateProductLinks(size) {
+      productsContainer.querySelectorAll('.product-card.show[data-size-variants]').forEach(function (card) {
+        var pairs = (card.getAttribute('data-size-variants') || '').split(',').map(function (p) { return p.split(':'); });
+        var wanted = [size].concat(COMBINED[size] || []);
+        var variantId = null;
+        for (var w = 0; w < wanted.length && !variantId; w++) {
+          for (var i = 0; i < pairs.length; i++) {
+            if (pairs[i][0] === wanted[w]) { variantId = pairs[i][1]; break; }
           }
-        {% elsif section.settings.show_size_in_heading %}
-          // Fallback: append size to original heading
-          if (carouselHeading) {
-            carouselHeading.textContent = '{{ section.settings.heading_2 }} - ' + selectedSize;
-          }
-        {% endif %}
-      } else {
-        trigger.textContent = '{{ section.settings["button-text"] }}';
-
-        // Reset carousel heading to original
-        const carouselHeading = document.getElementById('carousel-heading-{{ section.id }}');
-        if (carouselHeading) {
-          carouselHeading.textContent = '{{ section.settings.heading_2 }}';
         }
-      }
-
-      // Close dropdown after selection
-      optionsContainer.classList.remove('show');
-
-      // Show the carousel section
-      const sizeProductsCarousel = document.getElementById('size-products-carousel-{{ section.id }}');
-      sizeProductsCarousel.style.display = 'block';
-
-      // Hide containers
-      productsContainer.style.display = 'none';
-      noProductsElement.style.display = 'none';
-
-      if (!selectedSize) {
-        return;
-      }
-
-      const allProductCards = productsContainer.querySelectorAll('.product-card[data-sizes]');
-      let visibleCount = 0;
-
-      allProductCards.forEach(function (card) {
-        const productSizes = card.getAttribute('data-sizes').split(',');
-
-        if (matchesSelectedSize(productSizes, selectedSize)) {
-          card.classList.add('show');
-          visibleCount++;
-        } else {
-          card.classList.remove('show');
-        }
+        if (!variantId) return;
+        card.querySelectorAll('a[href*="/products/"]').forEach(function (link) {
+          var url = new URL(link.href, window.location.origin);
+          url.searchParams.set('variant', variantId);
+          url.searchParams.set('size_selected', 'true');
+          link.href = url.toString();
+        });
       });
-
-      const countElement = document.querySelector('#cus_count_prods-{{ section.id }}');
-      if (countElement) {
-        countElement.innerText = visibleCount + ' Products';
-      }
-
-      if (visibleCount > 0) {
-        productsContainer.style.display = 'block';
-        // Update product links with the selected variant
-        updateProductLinks();
-
-        // Smooth scroll to the carousel section (only if not initial load)
-        if (!isInitialLoad) {
-          const carouselSection = document.getElementById('size-products-carousel-{{ section.id }}');
-          if (carouselSection) {
-            setTimeout(function() {
-              carouselSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-          }
-        }
-      } else {
-        noProductsElement.style.display = 'block';
-      }
-
-      // After first selection, set flag to false
-      isInitialLoad = false;
     }
 
-    // Add click handlers to size options
-    sizeOptions.forEach(function(option) {
-      option.addEventListener('click', function() {
-        const selectedSize = this.getAttribute('data-size');
+    function updateHeading(size) {
+      if (!carouselHeading) return;
+      if (HEADING_TEMPLATE && HEADING_TEMPLATE.indexOf('{size}') > -1) {
+        carouselHeading.textContent = HEADING_TEMPLATE.replace('{size}', size);
+      } else if (SHOW_SIZE_IN_HEADING && HEADING) {
+        carouselHeading.innerHTML = HEADING + ' - ' + size;
+      }
+    }
 
-        // Remove selected class from all options
-        sizeOptions.forEach(function(opt) {
-          opt.classList.remove('selected');
-        });
-
-        // Add selected class to clicked option
-        this.classList.add('selected');
-
-        // Handle the selection
-        handleSizeSelection(selectedSize);
+    function showCarousel(size) {
+      if (!size) {
+        carousel.style.display = 'none';
+        return;
+      }
+      var visible = 0;
+      productsContainer.querySelectorAll('.product-card[data-sizes]').forEach(function (card) {
+        var match = fits(card.getAttribute('data-sizes').split(','), size);
+        card.classList.toggle('show', match);
+        if (match) visible++;
       });
+
+      updateHeading(size);
+      carousel.style.display = 'block';
+      productsContainer.style.display = visible ? 'block' : 'none';
+      noProducts.style.display = visible ? 'none' : 'block';
+
+      if (visible) {
+        updateProductLinks(size);
+        var list = productsContainer.querySelector('motion-list');
+        if (list) list.scrollLeft = 0;
+        window.dispatchEvent(new Event('resize'));
+        updateNav();
+      }
+    }
+
+    function resetFind() {
+      brandSel.value = '';
+      sizeSel.innerHTML = '';
+      sizeSel.add(new Option(sizePlaceholder, ''));
+      sizeSel.disabled = true;
+      fitBox.hidden = true;
+      fitText.textContent = '';
+      setShop(findShop, '');
+    }
+
+    function resetKnow() {
+      knowSel.value = '';
+      setShop(knowShop, '');
+    }
+
+    function parseMap(text) {
+      return (text || '').split(/\r?\n/).map(function (line) {
+        var at = line.indexOf('=');
+        if (at < 0) return null;
+        var from = line.slice(0, at).trim();
+        var to = normalize(line.slice(at + 1));
+        return from && to ? { from: from, to: to } : null;
+      }).filter(Boolean);
+    }
+
+    /* Know your size */
+    knowSel.addEventListener('change', function () {
+      var size = knowSel.value;
+      resetFind();
+      setShop(knowShop, size);
+      if (size) storeSize(size);
+      showCarousel(size);
     });
 
-    // Handle preselected size on page load
-    const preselectedOption = document.querySelector('.custom-size-selector-{{ section.id }} .option[data-preselected="true"]');
-    if (preselectedOption) {
-      const preselectedSize = preselectedOption.getAttribute('data-size');
-      preselectedOption.classList.add('selected');
-      handleSizeSelection(preselectedSize);
-    }
-
-    // Carousel Navigation Functionality
-    function initCarouselNavigation() {
-      const carouselPrevBtn = document.getElementById('carousel-prev-{{ section.id }}');
-      const carouselNextBtn = document.getElementById('carousel-next-{{ section.id }}');
-      const slider = document.getElementById('Slider-{{ section.id }}');
-
-      if (!carouselPrevBtn || !carouselNextBtn || !slider) {
+    /* Find my size */
+    brandSel.addEventListener('change', function () {
+      var entry = maps[brandSel.value];
+      resetKnow();
+      showCarousel('');
+      sizeSel.innerHTML = '';
+      sizeSel.add(new Option(sizePlaceholder, ''));
+      setShop(findShop, '');
+      fitText.textContent = entry && entry.fit ? entry.fit : '';
+      fitBox.hidden = !(entry && entry.fit);
+      if (!entry) {
+        sizeSel.disabled = true;
         return;
       }
-
-      const motionList = slider.querySelector('motion-list');
-
-      if (!motionList) {
-        return;
-      }
-
-      function updateCarouselButtons() {
-        const scrollLeft = motionList.scrollLeft;
-        const scrollWidth = motionList.scrollWidth;
-        const clientWidth = motionList.clientWidth;
-
-        // Disable prev button if at start
-        if (scrollLeft <= 0) {
-          carouselPrevBtn.disabled = true;
-        } else {
-          carouselPrevBtn.disabled = false;
-        }
-
-        // Disable next button if at end
-        if (scrollLeft + clientWidth >= scrollWidth - 10) {
-          carouselNextBtn.disabled = true;
-        } else {
-          carouselNextBtn.disabled = false;
-        }
-      }
-
-      function scrollCarousel(direction) {
-        const visibleCards = motionList.querySelectorAll('.product-card.show');
-
-        if (visibleCards.length === 0) return;
-
-        // Calculate how many cards are visible per screen
-        const containerWidth = motionList.clientWidth;
-        const cardWidth = visibleCards[0].offsetWidth || 300;
-        const computedStyle = window.getComputedStyle(motionList);
-        const gap = parseInt(computedStyle.gap) || 20;
-
-        const cardsPerScreen = Math.floor(containerWidth / (cardWidth + gap));
-
-        // Scroll logic: if 3 or 4 cards per screen -> scroll 3, if 5 cards -> scroll 4
-        let cardsToScroll;
-        if (cardsPerScreen === 2 || cardsPerScreen === 3) {
-          cardsToScroll = 3;
-        } else {
-          cardsToScroll = 4;
-        }
-
-        const scrollAmount = cardsToScroll * (cardWidth + gap);
-
-        if (direction === 'next') {
-          motionList.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-        } else {
-          motionList.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-        }
-
-        // Update button states after scroll animation
-        setTimeout(updateCarouselButtons, 300);
-      }
-
-      carouselPrevBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        scrollCarousel('prev');
+      parseMap(entry.map).forEach(function (row) {
+        sizeSel.add(new Option(row.from, row.to));
       });
+      sizeSel.disabled = false;
+    });
 
-      carouselNextBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        scrollCarousel('next');
+    sizeSel.addEventListener('change', function () {
+      var size = sizeSel.value;
+      setShop(findShop, size);
+      if (size) storeSize(size);
+      showCarousel(size);
+    });
+
+    /* Carousel arrows (desktop) */
+    var slider = document.getElementById('Slider-{{ section.id }}');
+    var motionList = slider ? slider.querySelector('motion-list') : null;
+    var prevBtn = document.getElementById('carousel-prev-{{ section.id }}');
+    var nextBtn = document.getElementById('carousel-next-{{ section.id }}');
+
+    function updateNav() {
+      if (!motionList || !prevBtn || !nextBtn) return;
+      window.requestAnimationFrame(function () {
+        prevBtn.disabled = motionList.scrollLeft <= 0;
+        nextBtn.disabled = motionList.scrollLeft + motionList.clientWidth >= motionList.scrollWidth - 10;
       });
-
-      // Update buttons on scroll
-      motionList.addEventListener('scroll', updateCarouselButtons);
-
-      // Initial button state
-      setTimeout(updateCarouselButtons, 500);
-
-      // Update button states when products are loaded/filtered
-      const observer = new MutationObserver(function() {
-        setTimeout(updateCarouselButtons, 100);
-      });
-
-      observer.observe(motionList, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
 
-    // Initialize carousel navigation after products are displayed
-    const originalHandleSizeSelection = handleSizeSelection;
-    handleSizeSelection = function(selectedSize) {
-      originalHandleSizeSelection(selectedSize);
-      setTimeout(initCarouselNavigation, 200);
-    };
-
-    // Also init on page load if preselected
-    if (document.querySelector('.custom-size-selector-{{ section.id }} .option[data-preselected="true"]')) {
-      setTimeout(initCarouselNavigation, 500);
+    function scrollCarousel(direction) {
+      var cards = motionList.querySelectorAll('.product-card.show');
+      if (!cards.length) return;
+      var cardWidth = cards[0].offsetWidth || 300;
+      var gap = parseInt(window.getComputedStyle(motionList).columnGap, 10) || 20;
+      var perScreen = Math.floor(motionList.clientWidth / (cardWidth + gap));
+      var step = (perScreen === 2 || perScreen === 3 ? 3 : 4) * (cardWidth + gap);
+      motionList.scrollBy({ left: direction === 'next' ? step : -step, behavior: 'smooth' });
     }
-  });
+
+    if (motionList && prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', function (e) { e.preventDefault(); scrollCarousel('prev'); });
+      nextBtn.addEventListener('click', function (e) { e.preventDefault(); scrollCarousel('next'); });
+      motionList.addEventListener('scroll', updateNav, { passive: true });
+      window.addEventListener('resize', updateNav);
+    }
+
+    /* Preferred size from PDP / earlier visits */
+    var preferred = normalize(readSize());
+    if (preferred) {
+      knowSel.value = preferred;
+      setShop(knowShop, preferred);
+      showCarousel(preferred);
+    }
+  })();
 </script>
 
-{%- comment -%} TBG Custom Code: Size Selector Option Clicked for this filter now fires from snippets/tbg-size-tracking.liquid (location: size_filter, with size). {%- endcomment -%}
+{%- comment -%} TBG custom code: PostHog "Size Selector Option Clicked" for these selects fires from snippets/tbg-size-tracking.liquid (location: size_filter). {%- endcomment -%}
 
 {% schema %}
 {
@@ -1204,192 +1124,196 @@
   "settings": [
     {
       "type": "header",
-      "content": "Section Settings"
+      "content": "Heading"
     },
     {
       "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
-      "default": "Find Products in Your Size"
+      "default": "Shop by Size"
     },
     {
       "type": "select",
       "id": "heading_size",
       "options": [
-        {
-          "value": "title-sm",
-          "label": "Small"
-        },
-        {
-          "value": "title-md",
-          "label": "Medium"
-        },
-        {
-          "value": "title-lg tracking-heading",
-          "label": "Large"
-        },
-        {
-          "value": "title-xl tracking-heading",
-          "label": "Extra Large"
-        }
+        { "value": "title-sm", "label": "Small" },
+        { "value": "title-md", "label": "Medium" },
+        { "value": "title-lg tracking-heading", "label": "Large" },
+        { "value": "title-xl tracking-heading", "label": "Extra Large" }
       ],
       "default": "title-md",
       "label": "Heading size"
     },
     {
       "type": "select",
-      "id": "heading_alignment",
-      "label": "Heading alignment",
-      "options": [
-        {
-          "value": "text-left md:items-end md:flex-row",
-          "label": "Left"
-        },
-        {
-          "value": "text-center md:items-center",
-          "label": "Center"
-        },
-        {
-          "value": "text-right md:items-end md:flex-row-reverse",
-          "label": "Right"
-        }
-      ],
-      "default": "text-left md:items-end md:flex-row"
-    },
-    {
-      "type": "select",
       "id": "heading_tag",
       "options": [
-        {
-          "value": "h1",
-          "label": "H1"
-        },
-        {
-          "value": "h2",
-          "label": "H2"
-        },
-        {
-          "value": "h3",
-          "label": "H3"
-        },
-        {
-          "value": "h4",
-          "label": "H4"
-        },
-        {
-          "value": "h5",
-          "label": "H5"
-        },
-        {
-          "value": "h6",
-          "label": "H6"
-        }
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
       ],
       "default": "h2",
       "label": "Heading tag"
     },
     {
+      "type": "header",
+      "content": "Know your size"
+    },
+    {
       "type": "text",
-      "id": "tagline",
-      "label": "Description"
+      "id": "know_title",
+      "label": "Title",
+      "default": "Know your size"
     },
     {
       "type": "text",
       "id": "button-text",
-      "label": "Button Text"
-    },
-    {
-      "type": "select",
-      "id": "preselected_size",
-      "label": "Preselected Size",
-      "options": [
-        {
-          "value": "",
-          "label": "None (No preselection)"
-        },
-        {
-          "value": "YTH-XS",
-          "label": "YTH-XS"
-        },
-        {
-          "value": "YTH-SM",
-          "label": "YTH-SM"
-        },
-        {
-          "value": "YTH-MD",
-          "label": "YTH-MD"
-        },
-        {
-          "value": "YTH-LG",
-          "label": "YTH-LG"
-        },
-        {
-          "value": "YTH-XL",
-          "label": "YTH-XL"
-        },
-        {
-          "value": "SR-SM",
-          "label": "SR-SM"
-        },
-        {
-          "value": "SR-MD",
-          "label": "SR-MD"
-        },
-        {
-          "value": "SR-LG",
-          "label": "SR-LG"
-        },
-        {
-          "value": "SR-XL",
-          "label": "SR-XL"
-        },
-        {
-          "value": "SR-2XL",
-          "label": "SR-2XL"
-        },
-        {
-          "value": "SR-3XL",
-          "label": "SR-3XL"
-        }
-      ],
-      "default": "SR-3XL",
-      "info": "Select which size should be preselected when the page loads"
+      "label": "Size dropdown placeholder",
+      "default": "Select your Titan size"
     },
     {
       "type": "header",
-      "content": "Carousel Settings"
+      "content": "Find my size",
+      "info": "Add one \"Brand\" block per brand."
+    },
+    {
+      "type": "text",
+      "id": "find_title",
+      "label": "Title",
+      "default": "Find my size"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "find_subtitle",
+      "label": "Subtitle",
+      "default": "Upgrading to Titan? Select the brand/size you wear now."
+    },
+    {
+      "type": "text",
+      "id": "brand_placeholder",
+      "label": "Brand dropdown placeholder",
+      "default": "Select Brand"
+    },
+    {
+      "type": "text",
+      "id": "size_placeholder",
+      "label": "Size dropdown placeholder",
+      "default": "Current Size"
+    },
+    {
+      "type": "text",
+      "id": "fit_label",
+      "label": "Fit note label",
+      "default": "Fit Note:"
+    },
+    {
+      "type": "text",
+      "id": "size_chart_label",
+      "label": "Size chart link label",
+      "default": "Full size chart"
+    },
+    {
+      "type": "header",
+      "content": "Shop button"
+    },
+    {
+      "type": "text",
+      "id": "shop_label",
+      "label": "Button label",
+      "default": "Shop",
+      "info": "The selected size is added after the label, e.g. \"Shop YTH-SM\"."
+    },
+    {
+      "type": "collection",
+      "id": "youth_collection",
+      "label": "Youth collection",
+      "info": "Used for YTH sizes. Defaults to youth-battlegear."
+    },
+    {
+      "type": "collection",
+      "id": "senior_collection",
+      "label": "Senior collection",
+      "info": "Used for SR sizes. Defaults to senior-battlegear."
+    },
+    {
+      "type": "text",
+      "id": "collection_filter_params",
+      "label": "Extra collection filters",
+      "default": "filter.v.m.custom.variant_has_inventory=1",
+      "info": "Added to the link before the size filter (filter.v.option.size)."
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop image",
+      "info": "Square image shown on the right, desktop only. Mobile uses a solid background."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "color_background",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_accent",
+      "label": "Accent color",
+      "default": "#e2fb31",
+      "info": "Active Shop button and fit note."
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
     },
     {
       "type": "inline_richtext",
       "id": "heading_2",
-      "label": "Carousel Heading"
+      "label": "Carousel heading"
     },
     {
-      "type": "collection_list",
-      "id": "source_collections",
-      "label": "Source collections",
-      "info": "Select one or more collections to load products from. If none are selected, it falls back to cut-resistant-battlegear and battlegear-3-0."
+      "type": "text",
+      "id": "heading_2_template",
+      "label": "Heading template (optional)",
+      "default": "Products available in {size}",
+      "info": "Use {size} where the selected size should appear. Leave blank to disable."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_size_in_heading",
+      "label": "Show selected size in heading",
+      "default": true,
+      "info": "When no template is set, the size is appended to the heading."
+    },
+    {
+      "type": "text",
+      "id": "subheading_2",
+      "label": "Carousel subheading"
     },
     {
       "type": "select",
       "id": "heading_size_2",
       "options": [
-        {
-          "value": "title-sm",
-          "label": "Small"
-        },
-        {
-          "value": "title-md",
-          "label": "Medium"
-        },
-        {
-          "value": "title-lg tracking-heading",
-          "label": "Large"
-        },
-        {
-          "value": "title-xl tracking-heading",
-          "label": "Extra Large"
-        }
+        { "value": "title-sm", "label": "Small" },
+        { "value": "title-md", "label": "Medium" },
+        { "value": "title-lg tracking-heading", "label": "Large" },
+        { "value": "title-xl tracking-heading", "label": "Extra Large" }
       ],
       "default": "title-md",
       "label": "Heading size"
@@ -1397,20 +1321,11 @@
     {
       "type": "select",
       "id": "heading_alignment_2",
-      "label": "Carousel Heading alignment",
+      "label": "Carousel heading alignment",
       "options": [
-        {
-          "value": "text-left md:items-end md:flex-row",
-          "label": "Left"
-        },
-        {
-          "value": "text-center md:items-center",
-          "label": "Center"
-        },
-        {
-          "value": "text-right md:items-end md:flex-row-reverse",
-          "label": "Right"
-        }
+        { "value": "text-left md:items-end md:flex-row", "label": "Left" },
+        { "value": "text-center md:items-center", "label": "Center" },
+        { "value": "text-right md:items-end md:flex-row-reverse", "label": "Right" }
       ],
       "default": "text-left md:items-end md:flex-row"
     },
@@ -1418,57 +1333,46 @@
       "type": "select",
       "id": "heading_tag_2",
       "options": [
-        {
-          "value": "h1",
-          "label": "H1"
-        },
-        {
-          "value": "h2",
-          "label": "H2"
-        },
-        {
-          "value": "h3",
-          "label": "H3"
-        },
-        {
-          "value": "h4",
-          "label": "H4"
-        },
-        {
-          "value": "h5",
-          "label": "H5"
-        },
-        {
-          "value": "h6",
-          "label": "H6"
-        }
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
       ],
       "default": "h2",
-      "label": "Carousel Heading tag"
+      "label": "Carousel heading tag"
+    },
+    {
+      "type": "collection_list",
+      "id": "source_collections",
+      "label": "Source collections",
+      "info": "Collections to load carousel products from. If none are selected, it falls back to cut-resistant-battlegear and battlegear-3-0."
     },
     {
       "type": "text",
-      "id": "heading_2_template",
-      "label": "Heading Template (optional)",
-      "default": "Products available in {size}",
-      "info": "Use {size} where you want the selected size to appear. Leave blank to disable."
+      "id": "no_products_text",
+      "label": "No products message",
+      "default": "Sorry, no products are currently available in this size."
     },
     {
       "type": "checkbox",
-      "id": "show_size_in_heading",
-      "label": "Show selected size in heading",
-      "default": true,
-      "info": "When enabled and no template is provided, the size will be appended to the heading"
-    },
-    {
-      "type": "text",
-      "id": "subheading_2",
-      "label": "Carousel Subheading"
+      "id": "carousel_light",
+      "label": "Light carousel",
+      "default": false,
+      "info": "Use the previous light carousel (light grey background, theme text colors). The two colors below apply only when this is off."
     },
     {
       "type": "color",
       "id": "color_background_carousel",
-      "label": "Carousel Background color"
+      "label": "Carousel background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_text_carousel",
+      "label": "Carousel text color",
+      "default": "#ffffff"
     },
     {
       "type": "range",
@@ -1486,21 +1390,11 @@
       "default": true
     },
     {
-      "type": "header",
-      "content": "Mobile Settings"
-    },
-    {
       "type": "select",
       "id": "columns_mobile",
       "options": [
-        {
-          "value": "1",
-          "label": "1 column"
-        },
-        {
-          "value": "2",
-          "label": "2 columns"
-        }
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
       ],
       "default": "1",
       "label": "Mobile columns"
@@ -1513,21 +1407,7 @@
     },
     {
       "type": "header",
-      "content": "Colors"
-    },
-    {
-      "type": "color",
-      "id": "color_text",
-      "label": "Text color"
-    },
-    {
-      "type": "color",
-      "id": "color_background",
-      "label": "Banner Background color"
-    },
-    {
-      "type": "header",
-      "content": "Section Settings"
+      "content": "Section"
     },
     {
       "type": "range",
@@ -1568,9 +1448,76 @@
       "label": "Rounded corners"
     }
   ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "Brand",
+      "settings": [
+        {
+          "type": "text",
+          "id": "brand",
+          "label": "Brand name"
+        },
+        {
+          "type": "textarea",
+          "id": "map",
+          "label": "Size map",
+          "info": "One per line: brand size = Titan size, e.g. YTH S = YTH-MD. Titan sizes: YTH-XS–YTH-XL, SR-XS–SR-3XL."
+        },
+        {
+          "type": "text",
+          "id": "fit",
+          "label": "Fit note",
+          "info": "e.g. Titan - more relaxed through the body"
+        }
+      ]
+    }
+  ],
   "presets": [
     {
-      "name": "Shop By Size, Size-Based Products"
+      "name": "Shop By Size, Size-Based Products",
+      "blocks": [
+        {
+          "type": "brand",
+          "settings": {
+            "brand": "Bauer",
+            "map": "YTH XS = YTH-SM\nYTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR XXL = SR-2XL",
+            "fit": "Titan - more athletic through the body"
+          }
+        },
+        {
+          "type": "brand",
+          "settings": {
+            "brand": "CCM",
+            "map": "YTH XS = YTH-SM\nYTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR 2XL = SR-2XL",
+            "fit": "Titan - more relaxed through the body"
+          }
+        },
+        {
+          "type": "brand",
+          "settings": {
+            "brand": "ShockDoctor",
+            "map": "Youth S = YTH-MD\nYouth M = YTH-LG\nYouth L = YTH-XL\nAdult XS = SR-SM\nAdult S = SR-MD\nAdult M = SR-LG\nAdult L = SR-XL\nAdult XL = SR-2XL\nAdult XXL = SR-2XL",
+            "fit": "Titan - more relaxed through the body"
+          }
+        },
+        {
+          "type": "brand",
+          "settings": {
+            "brand": "Warroad",
+            "map": "YTH S (8) = YTH-MD\nYTH M (10-12) = YTH-LG\nYTH L (14) = YTH-XL\nYTH XL (16) = SR-SM\nSR XS = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR 2XL = SR-3XL",
+            "fit": "Titan - similar through the body"
+          }
+        },
+        {
+          "type": "brand",
+          "settings": {
+            "brand": "Aycane",
+            "map": "YTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR XXL = SR-3XL",
+            "fit": "Titan - similar through the body"
+          }
+        }
+      ]
     }
   ],
   "disabled_on": {
