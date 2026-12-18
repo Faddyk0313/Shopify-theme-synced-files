@@ -4948,7 +4948,7 @@
           "content": "Currency codes"
         },
         "paragraph": {
-          "content": "Cart and checkout prices always show currency codes. Example: $1.00 USD."
+          "content": "Custom: when enabled, prices show the currency code for non-US shoppers only (e.g. $1.00 CAD). US shoppers never see USD on the storefront. Checkout always shows currency codes."
         },
         "currency_code_enabled": {
           "label": "Show currency codes"
