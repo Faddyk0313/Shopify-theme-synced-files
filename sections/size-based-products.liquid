@@ -590,7 +590,7 @@
   class="section section--padding relative"
   {%- comment -%} TBG custom code: light = previous carousel look (#f2f2f2, theme text colors); dark = carousel color settings. {%- endcomment -%}
   {%- if section.settings.carousel_light -%}
-    style="--color-background: 242 242 242; padding-bottom: 0 !important; display: none;"
+    style="--color-background: 242 242 242; --color-foreground: var(--color-base-text); --color-border: var(--color-base-text) / 0.1; --color-border-dark: var(--color-base-text) / 0.4; --color-border-light: var(--color-base-text) / 0.06; padding-bottom: 0 !important; display: none;"
   {%- else -%}
     style="--color-background: {{ carousel_bg.rgb | default: '0 0 0' }}; --color-foreground: {{ carousel_text.rgb | default: '255 255 255' }}; --color-border: var(--color-foreground) / 0.1; --color-border-dark: var(--color-foreground) / 0.4; --color-border-light: var(--color-foreground) / 0.06; --color-price: var(--color-foreground); padding-bottom: 0 !important; display: none;"
   {%- endif -%}
