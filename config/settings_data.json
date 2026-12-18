@@ -84,7 +84,7 @@
     "card_shadow_opacity": 10,
     "card_shadow_horizontal_offset": 0,
     "card_shadow_vertical_offset": 0,
-    "currency_code_enabled": false,
+    "currency_code_enabled": true,
     "swatch_config": "Black Steel: https://cdn.shopify.com/s/files/1/0635/2401/2210/files/pdp_images-6_1_17836e32-b195-4e86-9ad2-ddf08eca4098.png?v=1753896409\nFluo Yellow: https://cdn.shopify.com/s/files/1/0635/2401/2210/files/pdp_images-6_2.png?v=1755966109\nIce Blue: https://cdn.shopify.com/s/files/1/0635/2401/2210/files/pdp_images-6_3_2b663b93-8261-45ae-8f55-520d9a893a0d.png?v=1755966005\nElectric Pink: https://cdn.shopify.com/s/files/1/0635/2401/2210/files/pdp_images-6_4.png?v=1755966109\nSteel Grey: https://cdn.shopify.com/s/files/1/0635/2401/2210/files/pdp_images-6_5_281ad23b-f9b6-4e36-a762-a12ba2de2136.png?v=1755966005",
     "swatch_image_tooltip": true,
     "product_image_ratio": "square",
