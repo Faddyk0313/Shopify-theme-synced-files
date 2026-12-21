@@ -9,6 +9,8 @@
 {%- endcomment -%}
 
 {%- liquid
+  # TBG custom code: optional page shown in the size chart drawer
+  assign size_chart_page = section.settings.size_chart_page
   assign titan_sizes = 'YTH-XS,YTH-SM,YTH-MD,YTH-LG,YTH-XL,SR-SM,SR-MD,SR-LG,SR-XL,SR-2XL,SR-3XL' | split: ','
 
   assign youth_collection = section.settings.youth_collection | default: collections['youth-battlegear']
@@ -467,7 +469,7 @@
             ></overlay-element>
             <div class="drawer__inner z-10 absolute top-0 flex flex-col w-full h-full overflow-hidden">
               <gesture-element class="drawer__header flex justify-between opacity-0 invisible relative">
-                <span class="drawer__title heading title-md">Battlegear 2.0 Size Chart</span>
+                <span class="drawer__title heading title-md">{% comment %}TBG custom code: page title when a size chart page is set{% endcomment %}{%- if size_chart_page != blank -%}{{ size_chart_page.title }}{%- else -%}Battlegear 2.0 Size Chart{%- endif -%}</span>
                 <button
                   class="button button--secondary button--close drawer__close hidden sm:flex items-center justify-center"
                   type="button"
@@ -492,6 +494,10 @@
               </gesture-element>
               <div class="drawer__content opacity-0 invisible flex flex-col h-full grow shrink">
                 <div class="drawer__scrollable relative flex flex-col gap-5 md:gap-7 grow shrink">
+                  {%- comment -%} TBG custom code: size chart page content (falls back to built-in chart) {%- endcomment -%}
+                  {%- if size_chart_page != blank -%}
+                    <div class="rte">{{ size_chart_page.content }}</div>
+                  {%- else -%}
                   <div class="sizechartContent">
                     <div class="cusheader" style="margint-top: 0 !important;">
                       <p class="heading">Step 1:</p>
@@ -592,6 +598,7 @@
                       <p>*Neck is the primary measurement for sizing</p>
                     </div>
                   </div>
+                  {%- endif -%}
                 </div>
               </div>
             </div>
@@ -1193,6 +1200,12 @@
       "id": "size_chart_label",
       "label": "Size chart link label",
       "default": "Full size chart"
+    },
+    {
+      "type": "page",
+      "id": "size_chart_page",
+      "label": "Size chart page",
+      "info": "Content shown in the size chart drawer. Empty = built-in Battlegear 2.0 chart."
     },
     {
       "type": "header",
