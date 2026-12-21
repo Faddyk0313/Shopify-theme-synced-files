@@ -792,7 +792,8 @@
         "brand_warroad",
         "brand_aycane"
       ],
-      "name": "Size-Based Products",
+      "disabled": true,
+      "name": "Shop By Size (New)",
       "settings": {
         "heading": "SHOP BY SIZE",
         "heading_size": "title-md",
@@ -837,8 +838,7 @@
         "divider": false,
         "full_width": false,
         "rounded": false
-      },
-      "disabled": true
+      }
     },
     "featured_collection_8C74HH": {
       "type": "featured-collection",
