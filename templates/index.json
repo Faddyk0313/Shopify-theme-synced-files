@@ -741,6 +741,105 @@
         "rounded": false
       }
     },
+    "shop_by_size_new": {
+      "type": "shop-by-size",
+      "blocks": {
+        "brand_bauer": {
+          "type": "brand",
+          "settings": {
+            "brand": "Bauer",
+            "map": "YTH XS = YTH-SM\nYTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR XXL = SR-2XL",
+            "fit": "Titan - more athletic through the body"
+          }
+        },
+        "brand_ccm": {
+          "type": "brand",
+          "settings": {
+            "brand": "CCM",
+            "map": "YTH XS = YTH-SM\nYTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR 2XL = SR-2XL",
+            "fit": "Titan - more relaxed through the body"
+          }
+        },
+        "brand_shockdoctor": {
+          "type": "brand",
+          "settings": {
+            "brand": "ShockDoctor",
+            "map": "Youth S = YTH-MD\nYouth M = YTH-LG\nYouth L = YTH-XL\nAdult XS = SR-SM\nAdult S = SR-MD\nAdult M = SR-LG\nAdult L = SR-XL\nAdult XL = SR-2XL\nAdult XXL = SR-2XL",
+            "fit": "Titan - more relaxed through the body"
+          }
+        },
+        "brand_warroad": {
+          "type": "brand",
+          "settings": {
+            "brand": "Warroad",
+            "map": "YTH S (8) = YTH-MD\nYTH M (10-12) = YTH-LG\nYTH L (14) = YTH-XL\nYTH XL (16) = SR-SM\nSR XS = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR 2XL = SR-3XL",
+            "fit": "Titan - similar through the body"
+          }
+        },
+        "brand_aycane": {
+          "type": "brand",
+          "settings": {
+            "brand": "Aycane",
+            "map": "YTH S = YTH-MD\nYTH M = YTH-LG\nYTH L = YTH-XL\nYTH XL = SR-SM\nSR S = SR-MD\nSR M = SR-LG\nSR L = SR-XL\nSR XL = SR-2XL\nSR XXL = SR-3XL",
+            "fit": "Titan - similar through the body"
+          }
+        }
+      },
+      "block_order": [
+        "brand_bauer",
+        "brand_ccm",
+        "brand_shockdoctor",
+        "brand_warroad",
+        "brand_aycane"
+      ],
+      "name": "Size-Based Products",
+      "settings": {
+        "heading": "SHOP BY SIZE",
+        "heading_size": "title-md",
+        "heading_tag": "h2",
+        "know_title": "Know your size",
+        "button-text": "Select your Titan size",
+        "find_title": "Find my size",
+        "find_subtitle": "Upgrading to Titan? Select the brand/size you wear now.",
+        "brand_placeholder": "Select Brand",
+        "size_placeholder": "Current Size",
+        "fit_label": "Fit Note:",
+        "size_chart_label": "Full size chart",
+        "shop_label": "Shop",
+        "shop_button_style": "primary",
+        "shop_button_background": "#e2fb31",
+        "shop_button_text": "#000000",
+        "youth_collection": "",
+        "senior_collection": "",
+        "collection_filter_params": "filter.v.m.custom.variant_has_inventory=1",
+        "image": "shopify://shop_images/AJ-purple-banner.png",
+        "color_text": "#ffffff",
+        "color_background": "#000000",
+        "color_accent": "#e2fb31",
+        "heading_2": "IN STOCK BATTLEGEAR IN SIZE",
+        "heading_2_template": "{size} BATTLEGEAR IN STOCK",
+        "show_size_in_heading": true,
+        "subheading_2": "",
+        "heading_size_2": "title-sm",
+        "heading_alignment_2": "text-left md:items-end md:flex-row",
+        "heading_tag_2": "h2",
+        "source_collections": [],
+        "no_products_text": "Sorry, no products are currently available in this size.",
+        "carousel_light": true,
+        "color_background_carousel": "#000000",
+        "color_text_carousel": "#ffffff",
+        "columns": 5,
+        "carousel_on_desktop": false,
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 20,
+        "padding_bottom": 20,
+        "divider": false,
+        "full_width": false,
+        "rounded": false
+      },
+      "disabled": true
+    },
     "featured_collection_8C74HH": {
       "type": "featured-collection",
       "settings": {
@@ -2074,6 +2173,7 @@
     "image_with_text_overlay_jCYLJa",
     "logo_list_nBVhDN",
     "size_based_products_6ab66e",
+    "shop_by_size_new",
     "featured_collection_8C74HH",
     "custom_rich_text_XqwCi6",
     "tbg_homepage_video_Hv7Qx2",
