@@ -5,7 +5,8 @@
   section is hidden (setting "Replaces section") and this one shows the same copy plus the video, so control is untouched.
   Hidden by default (control). snippets/tbg-homepage-video-experiment.liquid shows it for the "video" variant.
   Plays muted when at least half of it is on screen, pauses when it leaves. "Tap for sound" restarts it from the start
-  with sound and native controls. Whenever it is paused, the thumbnail (poster) shows with a play button.
+  with sound and native controls. The thumbnail (poster) with a play button shows only until the video first starts;
+  after that a paused video keeps showing its current frame, so text in the video stays readable (CRO meeting, 21 Dec 2026).
   The video only starts loading when it comes near the screen, and never in control (display: none).
   The [data-tbg-hp-video-spot] marker is outside the hidden part, so "Homepage Video Spot Reached" fires in both arms.
 {% endcomment %}
@@ -66,8 +67,8 @@
   }
   #shopify-section-{{ section.id }} .hpv__play svg { width: 26px; height: 26px; margin-inline-start: 4px; }
   #shopify-section-{{ section.id }} .hpv__poster:hover .hpv__play { transform: scale(1.08); background: rgb(0 0 0 / .75); }
-  /* Poster shows whenever the video is not playing (before start and when paused) */
-  #shopify-section-{{ section.id }} .hpv__video.is-playing .hpv__poster { opacity: 0; pointer-events: none; }
+  /* Poster shows only until the video first plays. When paused later, the paused frame stays visible (no poster on top). */
+  #shopify-section-{{ section.id }} .hpv__video.has-started .hpv__poster { opacity: 0; pointer-events: none; }
   #shopify-section-{{ section.id }} .hpv__sound {
     position: absolute; z-index: 2; inset-inline-end: 12px; inset-block-end: 12px;
     display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 999px;
@@ -130,7 +131,7 @@
 </div>
 
 <script>
-  // TBG custom code: muted autoplay on view, tap for sound, thumbnail when paused. Tracking lives in snippets/tbg-homepage-video-experiment.liquid.
+  // TBG custom code: muted autoplay on view, tap for sound, thumbnail only before the first play. Tracking lives in snippets/tbg-homepage-video-experiment.liquid.
   (function () {
     const box = document.querySelector('#shopify-section-{{ section.id }} [data-tbg-hp-video]');
     const video = box && box.querySelector('video');
@@ -164,7 +165,7 @@
       document.dispatchEvent(new CustomEvent('tbg:hp-video-unmuted'));
     }
 
-    video.addEventListener('playing', () => box.classList.add('is-playing'));
+    video.addEventListener('playing', () => box.classList.add('is-playing', 'has-started'));
     video.addEventListener('pause', () => box.classList.remove('is-playing'));
     video.addEventListener('ended', () => box.classList.remove('is-playing'));
 
@@ -248,7 +249,7 @@
       "type": "image_picker",
       "id": "poster",
       "label": "Thumbnail",
-      "info": "Shown before the video starts and whenever it is paused. Empty = the video's own cover."
+      "info": "Shown until the video first starts. Empty = the video's own cover."
     },
     {
       "type": "range",
