@@ -8,12 +8,18 @@
   The video sits ~1.5 phone screens down, so the variant swap happens off screen.
 
   QA preview, not tracked (no flag call, no events): ?hp_video=video | control, remembered for the tab; ?hp_video=off clears it.
+  In QA preview the events are written to the browser console ("[hp-video QA]") instead of being sent.
 
   Events (all with hp_video_variant):
     Homepage Video Spot Reached  once per page, both arms, when the spot where the video sits comes on screen
     Homepage Video Played        once per page, first time it starts (muted autoplay)
     Homepage Video Unmuted       visitor tapped "Tap for sound"
     Homepage Video Progress      percent 25|50|75|100 of the with-sound play, once each per page
+    Homepage Video Time On Screen  video arm only (added 21 Dec 2026, CRO meeting: track how long the video is actually
+                                 on screen, not only play time). Sent when the tab is hidden or the page is left, only if
+                                 at least 1s accrued since the last send (usually once per page view), with
+                                 seconds_on_screen  time at least half the video was on screen while the tab was visible
+                                 seconds_playing    part of that time the video was playing
 {%- enddoc -%}
 
 {% comment %} TBG custom code {% endcomment %}
@@ -30,21 +36,19 @@
   (function () {
     const FLAG = 'homepage-video';
     let qa = null;
+    let variant = null;
     try {
       const param = new URLSearchParams(location.search).get('hp_video');
       if (param === 'off') sessionStorage.removeItem('tbg_hp_video_qa');
       else if (param) sessionStorage.setItem('tbg_hp_video_qa', param);
       qa = sessionStorage.getItem('tbg_hp_video_qa');
     } catch (e) {}
-    if (qa) {
-      if (qa === 'video') document.documentElement.dataset.hpVideo = 'video';
-      return;
-    }
-
-    // Resolve the flag once (this call is the experiment exposure). PostHog may still be loading, so poll for it (~20s max).
-    let variant = null;
     const waiting = [];
-    (function waitForPosthog(tries) {
+    if (qa) {
+      variant = qa === 'video' ? 'video' : 'control';
+      if (variant === 'video') document.documentElement.dataset.hpVideo = 'video';
+    } else (function waitForPosthog(tries) {
+      // Resolve the flag once (this call is the experiment exposure). PostHog may still be loading, so poll for it (~20s max).
       const ph = window.posthog;
       if (ph && typeof ph.onFeatureFlags === 'function') {
         ph.onFeatureFlags(() => {
@@ -58,9 +62,11 @@
       if (tries < 400) setTimeout(() => waitForPosthog(tries + 1), 50);
     })(0);
 
-    function send(name, props) {
+    function send(name, props, options) {
       const go = () => {
-        try { window.posthog.capture(name, Object.assign({ hp_video_variant: variant }, props || {})); } catch (e) {}
+        const all = Object.assign({ hp_video_variant: variant }, props || {});
+        if (qa) { console.info('[hp-video QA] not sent:', name, all); return; }
+        try { window.posthog.capture(name, all, options); } catch (e) {}
       };
       if (variant) go(); else waiting.push(go);
     }
@@ -103,6 +109,47 @@
           send('Homepage Video Progress', { percent: mark, video_duration: Math.round(video.duration) });
         });
       });
+
+      // Time on screen: counts while at least half the video is on screen and the tab is visible (same 50% rule as autoplay).
+      // Control never counts: the video is display:none there, so it never intersects.
+      const box = video.closest('[data-tbg-hp-video]') || video;
+      let inView = false;
+      let wasOn = false;
+      let wasPlaying = false;
+      let lastAt = performance.now();
+      let screenMs = 0;
+      let playMs = 0;
+      let sentScreenMs = 0;
+      let sentPlayMs = 0;
+      function update() {
+        const now = performance.now();
+        const dt = now - lastAt;
+        if (wasOn) screenMs += dt;
+        if (wasOn && wasPlaying) playMs += dt;
+        lastAt = now;
+        wasOn = inView && document.visibilityState === 'visible';
+        wasPlaying = !video.paused && !video.ended;
+      }
+      new IntersectionObserver((entries) => {
+        update();
+        inView = entries[entries.length - 1].intersectionRatio >= 0.5;
+        update();
+      }, { threshold: [0, 0.5] }).observe(box);
+      ['playing', 'pause', 'ended'].forEach((type) => video.addEventListener(type, update));
+      function flush() {
+        update();
+        const screenSecs = Math.round((screenMs - sentScreenMs) / 1000);
+        if (screenSecs < 1) return;
+        const playSecs = Math.round((playMs - sentPlayMs) / 1000);
+        sentScreenMs = screenMs;
+        sentPlayMs = playMs;
+        // sendBeacon so the event survives the page closing
+        send('Homepage Video Time On Screen', { seconds_on_screen: screenSecs, seconds_playing: Math.min(playSecs, screenSecs) }, { transport: 'sendBeacon' });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flush(); else update();
+      });
+      window.addEventListener('pagehide', flush);
     });
   })();
   {%- endif %}
