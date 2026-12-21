@@ -710,6 +710,7 @@
     },
     "size_based_products_6ab66e": {
       "type": "size-based-products",
+      "disabled": true,
       "name": "Size-Based Products",
       "settings": {
         "heading": "SHOP BY SIZE",
@@ -792,7 +793,6 @@
         "brand_warroad",
         "brand_aycane"
       ],
-      "disabled": true,
       "name": "Shop By Size (New)",
       "settings": {
         "heading": "SHOP BY SIZE",
