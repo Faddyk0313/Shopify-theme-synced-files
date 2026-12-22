@@ -2,9 +2,11 @@
   TBG custom code: Shop By Size (Dec 2026 redesign).
   Know your size: pick a Titan size -> Shop button links to the Youth/Senior collection filtered by that size.
   Find my size: pick another brand + its size -> mapped Titan size (brand blocks) -> same Shop link.
+  Step flow: step 1 = heading + Find my size / Know your size buttons; step 2 = the chosen panel
+  in place of the buttons, with a back chevron to step 1 (resets selections, hides carousel).
   Only one panel is active at a time. The active Titan size is saved as localStorage `userSize`
   (shared with PDP / product cards) and drives the in-stock carousel below.
-  On load, a stored `userSize` preselects Know your size and shows the carousel.
+  On load the section always starts at step 1 (a stored `userSize` is not preselected).
   Master: new file beside the live sections/size-based-products.liquid (old design, still used on other templates).
 {%- endcomment -%}
 
@@ -69,11 +71,31 @@
     color: inherit;
   }
 
-  #sbs-{{ section.id }} .sbs__panel--know { padding-bottom: 1.75rem; }
-  #sbs-{{ section.id }} .sbs__panel--find {
-    padding-top: 1.75rem;
-    border-top: 1px solid rgb(var(--color-foreground) / 0.3);
+  /* TBG custom code: step flow (step 1 choice buttons, step 2 one panel + back chevron) */
+  #sbs-{{ section.id }} .sbs__choose[hidden],
+  #sbs-{{ section.id }} .sbs__panel[hidden] { display: none; }
+  /* TBG custom code: back chevron centered with the panel heading */
+  #sbs-{{ section.id }} .sbs__panel .sbs__head {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
   }
+  #sbs-{{ section.id }} .sbs__head-text { min-width: 0; }
+  #sbs-{{ section.id }} .sbs__back {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: -0.625rem;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  #sbs-{{ section.id }} .sbs__back .icon { width: 2rem; height: 2rem; stroke-width: 1.75; }
   #sbs-{{ section.id }} .sbs__title {
     margin: 0 0 0.875rem;
     color: inherit;
@@ -163,8 +185,7 @@
   @media (max-width: 767px) {
     #sbs-{{ section.id }} { --sbs-gap: 0.75rem; }
     #sbs-{{ section.id }} .sbs__heading { margin-bottom: 1.75rem !important; text-align: center; }
-    #sbs-{{ section.id }} .sbs__panel--know { padding-bottom: 1.375rem; }
-    #sbs-{{ section.id }} .sbs__panel--find { padding-top: 1.375rem; }
+    #sbs-{{ section.id }} .sbs__choose .sbs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #sbs-{{ section.id }} .sbs__title { margin-bottom: 0.625rem; }
     #sbs-{{ section.id }} .sbs__head { margin-bottom: 0.75rem; }
     #sbs-{{ section.id }} .sbs__sub::before { width: 2px; margin: 0 0.625rem 0 0.5rem; }
@@ -328,11 +349,68 @@
         </{{ section.settings.heading_tag }}>
       {%- endif -%}
 
-      {%- comment -%} Know your size {%- endcomment -%}
-      <div class="sbs__panel sbs__panel--know">
-        {%- if section.settings.know_title != blank -%}
-          <h3 class="sbs__title heading subtext-lg">{{ section.settings.know_title }}</h3>
-        {%- endif -%}
+      {%- comment -%} TBG custom code: step 1, choose a flow {%- endcomment -%}
+      <div class="sbs__choose" data-sbs-choose>
+        <div class="sbs__grid sbs__controls">
+          {%- for flow in (1..2) -%}
+            {%- liquid
+              if forloop.first
+                assign flow_key = 'find'
+                assign flow_label = section.settings.find_button_label | default: 'Find My Size'
+              else
+                assign flow_key = 'know'
+                assign flow_label = section.settings.know_button_label | default: 'Know Your Size'
+              endif
+            -%}
+            <div class="sbs__field field">
+              <button
+                type="button"
+                class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md icon-with-text"
+                data-sbs-open="{{ flow_key }}"
+                aria-expanded="false"
+                is="hover-button"
+              >
+                <span class="btn-fill" data-fill></span>
+                <span class="btn-text">
+                  <span>{{ flow_label | escape }}</span>
+                  {%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}
+                </span>
+              </button>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+
+      {%- capture back_button -%}
+        {%- comment -%} TBG custom code: back to step 1 {%- endcomment -%}
+        <button type="button" class="sbs__back" data-sbs-back aria-label="{{ section.settings.back_label | default: 'Back' | escape }}">
+          {%- render 'icon', icon: 'chevron-left', size: 'sm' -%}
+        </button>
+      {%- endcapture -%}
+
+      {%- capture chart_button -%}
+        <div class="sbs__foot">
+          <button
+            type="button"
+            class="sbs__chart text-sm"
+            aria-controls="SizeChart-{{ section.id }}"
+            aria-expanded="false"
+          >
+            {{ section.settings.size_chart_label | default: 'Full size chart' }}
+          </button>
+        </div>
+      {%- endcapture -%}
+
+      {%- comment -%} Know your size (step 2) {%- endcomment -%}
+      <div class="sbs__panel sbs__panel--know" id="sbs-panel-know-{{ section.id }}" data-sbs-panel="know" hidden>
+        <div class="sbs__head">
+          {{- back_button -}}
+          <div class="sbs__head-text">
+            {%- if section.settings.know_title != blank -%}
+              <h3 class="sbs__title heading subtext-lg">{{ section.settings.know_title }}</h3>
+            {%- endif -%}
+          </div>
+        </div>
         <div class="sbs__grid sbs__controls">
           <div class="sbs__field field">
             <select
@@ -365,17 +443,22 @@
             </a>
           </div>
         </div>
+
+        {{- chart_button -}}
       </div>
 
-      {%- comment -%} Find my size {%- endcomment -%}
-      <div class="sbs__panel sbs__panel--find">
+      {%- comment -%} Find my size (step 2) {%- endcomment -%}
+      <div class="sbs__panel sbs__panel--find" id="sbs-panel-find-{{ section.id }}" data-sbs-panel="find" hidden>
         <div class="sbs__head">
-          {%- if section.settings.find_title != blank -%}
-            <h3 class="sbs__title heading subtext-lg">{{ section.settings.find_title }}</h3>
-          {%- endif -%}
-          {%- if section.settings.find_subtitle != blank -%}
-            <div class="sbs__sub subtext-md">{{ section.settings.find_subtitle }}</div>
-          {%- endif -%}
+          {{- back_button -}}
+          <div class="sbs__head-text">
+            {%- if section.settings.find_title != blank -%}
+              <h3 class="sbs__title heading subtext-lg">{{ section.settings.find_title }}</h3>
+            {%- endif -%}
+            {%- if section.settings.find_subtitle != blank -%}
+              <div class="sbs__sub subtext-md">{{ section.settings.find_subtitle }}</div>
+            {%- endif -%}
+          </div>
         </div>
         <div class="sbs__grid sbs__controls">
           <div class="sbs__field sbs__field--brand field">
@@ -429,16 +512,7 @@
           <span data-sbs-fit-text></span>
         </p>
 
-        <div class="sbs__foot">
-          <button
-            type="button"
-            class="sbs__chart text-sm"
-            aria-controls="SizeChart-{{ section.id }}"
-            aria-expanded="false"
-          >
-            {{ section.settings.size_chart_label | default: 'Full size chart' }}
-          </button>
-        </div>
+        {{- chart_button -}}
       </div>
     </div>
   </div>
@@ -887,6 +961,10 @@
     var fitBox = root.querySelector('[data-sbs-fit]');
     var fitText = root.querySelector('[data-sbs-fit-text]');
     var sizePlaceholder = sizeSel.options[0].text;
+    // TBG custom code: step flow elements
+    var chooseStep = root.querySelector('[data-sbs-choose]');
+    var panels = root.querySelectorAll('[data-sbs-panel]');
+    var openers = root.querySelectorAll('[data-sbs-open]');
 
     var carousel = document.getElementById('size-products-carousel-{{ section.id }}');
     var productsContainer = document.getElementById('size-products-{{ section.id }}');
@@ -899,11 +977,8 @@
     function storeSize(size) {
       try { localStorage.setItem('userSize', size); } catch (e) {}
     }
-    function readSize() {
-      try { return localStorage.getItem('userSize') || ''; } catch (e) { return ''; }
-    }
 
-    // A stored size can be a combined one from the PDP (e.g. YTH-SM/MD): use its first part.
+    // A mapped size can be a combined one (e.g. YTH-SM/MD): use its first part.
     function normalize(size) {
       size = (size || '').trim().toUpperCase();
       if (SIZES.indexOf(size) > -1) return size;
@@ -1025,6 +1100,40 @@
       }).filter(Boolean);
     }
 
+    /* TBG custom code: step flow. name = 'know' | 'find' shows that panel; '' shows step 1. */
+    var activeStep = '';
+    function showStep(name, moveFocus) {
+      var prev = activeStep;
+      activeStep = name;
+      chooseStep.hidden = !!name;
+      panels.forEach(function (panel) {
+        panel.hidden = panel.getAttribute('data-sbs-panel') !== name;
+      });
+      openers.forEach(function (btn) {
+        btn.setAttribute('aria-expanded', btn.getAttribute('data-sbs-open') === name ? 'true' : 'false');
+      });
+      if (!moveFocus) return;
+      var target = name
+        ? root.querySelector('[data-sbs-panel="' + name + '"] select')
+        : root.querySelector('[data-sbs-open="' + prev + '"]');
+      if (target) target.focus();
+    }
+
+    openers.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        showStep(btn.getAttribute('data-sbs-open'), true);
+      });
+    });
+
+    root.querySelectorAll('[data-sbs-back]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        resetKnow();
+        resetFind();
+        showCarousel('');
+        showStep('', true);
+      });
+    });
+
     /* Know your size */
     knowSel.addEventListener('change', function () {
       var size = knowSel.value;
@@ -1092,13 +1201,7 @@
       window.addEventListener('resize', updateNav);
     }
 
-    /* Preferred size from PDP / earlier visits */
-    var preferred = normalize(readSize());
-    if (preferred) {
-      knowSel.value = preferred;
-      setShop(knowShop, preferred);
-      showCarousel(preferred);
-    }
+    // TBG custom code: no stored-size preselect on load; always starts at step 1.
   })();
 </script>
 
@@ -1143,6 +1246,28 @@
       ],
       "default": "h2",
       "label": "Heading tag"
+    },
+    {
+      "type": "header",
+      "content": "Step 1 buttons"
+    },
+    {
+      "type": "text",
+      "id": "find_button_label",
+      "label": "Find my size button",
+      "default": "Find My Size"
+    },
+    {
+      "type": "text",
+      "id": "know_button_label",
+      "label": "Know your size button",
+      "default": "Know Your Size"
+    },
+    {
+      "type": "text",
+      "id": "back_label",
+      "label": "Back button accessible label",
+      "default": "Back"
     },
     {
       "type": "header",
