@@ -753,14 +753,6 @@
             "fit": "Titan - more athletic through the body"
           }
         },
-        "brand_3CyqUK": {
-          "type": "brand",
-          "settings": {
-            "brand": "",
-            "map": "",
-            "fit": ""
-          }
-        },
         "brand_ccm": {
           "type": "brand",
           "settings": {
@@ -796,7 +788,6 @@
       },
       "block_order": [
         "brand_bauer",
-        "brand_3CyqUK",
         "brand_ccm",
         "brand_shockdoctor",
         "brand_warroad",
@@ -813,17 +804,17 @@
         "back_label": "Go Back",
         "step1_button_style": "primary",
         "step1_show_icon": false,
-        "step1_button_background": "#FFFFFF",
+        "step1_button_background": "#ffffff",
         "step1_button_text": "#000000",
-        "step1_button_border": "#FFFFFF",
+        "step1_button_border": "#ffffff",
         "step1_button_hover_background": "#000000",
-        "step1_button_hover_text": "#FFFFFF",
-        "step1_button_hover_border": "#FFFFFF",
+        "step1_button_hover_text": "#ffffff",
+        "step1_button_hover_border": "#ffffff",
         "step1_button_radius": 12,
         "step1_button_font_size_desktop": 16,
-        "step1_button_font_size_mobile": 13,
+        "step1_button_font_size_mobile": 12,
         "step1_button_height_desktop": 52,
-        "step1_button_height_mobile": 48,
+        "step1_button_height_mobile": 46,
         "know_title": "Know your size",
         "button-text": "Select your Titan size",
         "find_title": "Find my size",
@@ -847,10 +838,20 @@
         "button_font_size_desktop": 16,
         "button_font_size_mobile": 13,
         "button_height_desktop": 52,
-        "button_height_mobile": 48,
+        "button_height_mobile": 46,
         "youth_collection": "",
         "senior_collection": "",
         "collection_filter_params": "filter.v.m.custom.variant_has_inventory=1",
+        "text_title_desktop": 16,
+        "text_title_mobile": 12,
+        "text_sub_desktop": 16,
+        "text_sub_mobile": 12,
+        "text_select_desktop": 0,
+        "text_select_mobile": 0,
+        "text_fit_desktop": 0,
+        "text_fit_mobile": 12,
+        "text_link_desktop": 14,
+        "text_link_mobile": 12,
         "image": "shopify://shop_images/AJ-purple-banner-updated.jpg",
         "color_text": "#ffffff",
         "color_background": "#000000",
