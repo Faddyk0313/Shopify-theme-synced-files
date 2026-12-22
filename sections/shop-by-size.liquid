@@ -170,6 +170,33 @@
     }
   }
 
+  /* TBG custom code: step 1 buttons (Find my size / Know your size) have their own style settings */
+  #sbs-{{ section.id }} .sbs__choose .sbs__controls {
+    --color-button-background: {{ section.settings.step1_button_background.rgb | default: '226 251 49' }};
+    --color-button-border: {{ section.settings.step1_button_border.rgb | default: '226 251 49' }};
+    --color-button-text: {{ section.settings.step1_button_text.rgb | default: '0 0 0' }};
+  }
+  #sbs-{{ section.id }} .sbs__choose .sbs__shop {
+    --buttons-radius: {{ section.settings.step1_button_radius }}px;
+    height: {{ section.settings.step1_button_height_mobile }}px;
+    font-size: {{ section.settings.step1_button_font_size_mobile }}px;
+  }
+  @media (min-width: 768px) {
+    #sbs-{{ section.id }} .sbs__choose .sbs__shop {
+      height: {{ section.settings.step1_button_height_desktop }}px;
+      font-size: {{ section.settings.step1_button_font_size_desktop }}px;
+    }
+  }
+  #sbs-{{ section.id }} .sbs__choose .sbs__shop .btn-fill {
+    background-color: {{ section.settings.step1_button_hover_background | default: '#000000' }};
+  }
+  @media (hover: hover) {
+    #sbs-{{ section.id }} .sbs__choose .sbs__shop:not([aria-disabled="true"]):hover {
+      --color-button-border: {{ section.settings.step1_button_hover_border.rgb | default: '226 251 49' }};
+      color: {{ section.settings.step1_button_hover_text | default: '#e2fb31' }};
+    }
+  }
+
   /* Inactive: solid grey per design guide, for both button styles. */
   #sbs-{{ section.id }} .sbs__shop[aria-disabled="true"] {
     --color-button-background: 76 76 76;
@@ -216,7 +243,7 @@
     #sbs-{{ section.id }} { --sbs-gap: 1.25rem; }
   }
   @media (min-width: 990px) {
-    #sbs-{{ section.id }} .sbs__content { width: 60%; }
+    /* TBG custom code: no 60% width cap; content keeps its max-width and overlays the image (image sits behind, z-index) */
   }
   @media (max-width: 767px) {
     #sbs-{{ section.id }} { --sbs-gap: 0.75rem; }
@@ -226,6 +253,13 @@
     #sbs-{{ section.id }} .sbs__head { margin-bottom: 0.75rem; }
     #sbs-{{ section.id }} .sbs__sub::before { width: 2px; margin: 0 0.625rem 0 0.5rem; }
     #sbs-{{ section.id }} .sbs__fit { max-width: none; padding: 0.625rem 0.875rem; border-left-width: 4px; }
+
+    /* TBG custom code: smaller body text on mobile so title + subtitle and fit note lines don't break (design guide) */
+    #sbs-{{ section.id }} .sbs__head .sbs__title { font-size: clamp(0.71875rem, 3.1vw, 0.8125rem); }
+    #sbs-{{ section.id }} .sbs__sub { font-size: clamp(0.5625rem, 2.35vw, 0.6875rem); }
+    #sbs-{{ section.id }} .sbs__sub::before { margin: 0 0.4375rem 0 0.375rem; }
+    #sbs-{{ section.id }} .sbs__field .select { font-size: 0.75rem; }
+    #sbs-{{ section.id }} .sbs__fit { font-size: 0.75rem; }
 
     /* TBG custom code: mobile order per design guide.
        Know: select, then full-width Shop. Find: brand | size, fit note, full-width Shop, size chart. */
@@ -415,7 +449,7 @@
             <div class="sbs__field field">
               <button
                 type="button"
-                class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md{% if section.settings.show_button_icon %} icon-with-text{% endif %}"
+                class="sbs__shop button button--{{ section.settings.step1_button_style | default: 'primary' }} button--md{% if section.settings.step1_show_icon %} icon-with-text{% endif %}"
                 data-sbs-open="{{ flow_key }}"
                 aria-expanded="false"
                 is="hover-button"
@@ -423,7 +457,7 @@
                 <span class="btn-fill" data-fill></span>
                 <span class="btn-text">
                   <span>{{ flow_label | escape }}</span>
-                  {%- comment -%} TBG custom code: arrow icon toggle {%- endcomment -%}{%- if section.settings.show_button_icon -%}{%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}{%- endif -%}
+                  {%- comment -%} TBG custom code: arrow icon toggle {%- endcomment -%}{%- if section.settings.step1_show_icon -%}{%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}{%- endif -%}
                 </span>
               </button>
             </div>
@@ -1344,6 +1378,108 @@
       "default": "Go back"
     },
     {
+      "type": "select",
+      "id": "step1_button_style",
+      "label": "Button style",
+      "options": [
+        { "value": "primary", "label": "Primary" },
+        { "value": "secondary", "label": "Secondary" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "checkbox",
+      "id": "step1_show_icon",
+      "label": "Show arrow icon",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "step1_button_background",
+      "label": "Button color",
+      "default": "#e2fb31"
+    },
+    {
+      "type": "color",
+      "id": "step1_button_text",
+      "label": "Button text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "step1_button_border",
+      "label": "Button border color",
+      "default": "#e2fb31"
+    },
+    {
+      "type": "color",
+      "id": "step1_button_hover_background",
+      "label": "Button hover color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "step1_button_hover_text",
+      "label": "Button hover text color",
+      "default": "#e2fb31"
+    },
+    {
+      "type": "color",
+      "id": "step1_button_hover_border",
+      "label": "Button hover border color",
+      "default": "#e2fb31"
+    },
+    {
+      "type": "range",
+      "id": "step1_button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "step1_button_font_size_desktop",
+      "label": "Button text size (desktop)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "step1_button_font_size_mobile",
+      "label": "Button text size (mobile)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "step1_button_height_desktop",
+      "label": "Button height (desktop)",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "step1_button_height_mobile",
+      "label": "Button height (mobile)",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
       "type": "header",
       "content": "Know your size"
     },
@@ -1408,8 +1544,8 @@
     },
     {
       "type": "header",
-      "content": "Buttons",
-      "info": "Applies to the step 1 buttons and the Shop buttons."
+      "content": "Step 2 buttons (Shop)",
+      "info": "Shop buttons in Know your size and Find my size."
     },
     {
       "type": "text",
@@ -1438,9 +1574,8 @@
     {
       "type": "checkbox",
       "id": "show_button_icon",
-      "label": "Show arrow icon on buttons",
-      "default": true,
-      "info": "Applies to the step 1 buttons and the Shop buttons."
+      "label": "Show arrow icon",
+      "default": true
     },
     {
       "type": "color",
