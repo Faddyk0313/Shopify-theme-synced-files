@@ -278,6 +278,38 @@
     #sbs-{{ section.id }} .sbs__panel--find .sbs__foot { order: 3; }
   }
 
+  /* TBG custom code: text size settings (0 = built-in size) */
+  {%- if section.settings.text_title_desktop > 0 -%}
+  @media (min-width: 768px) { #sbs-{{ section.id }} .sbs__head .sbs__title { font-size: {{ section.settings.text_title_desktop }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_title_mobile > 0 -%}
+  @media (max-width: 767px) { #sbs-{{ section.id }} .sbs__head .sbs__title { font-size: {{ section.settings.text_title_mobile }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_sub_desktop > 0 -%}
+  @media (min-width: 768px) { #sbs-{{ section.id }} .sbs__sub { font-size: {{ section.settings.text_sub_desktop }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_sub_mobile > 0 -%}
+  @media (max-width: 767px) { #sbs-{{ section.id }} .sbs__sub { font-size: {{ section.settings.text_sub_mobile }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_select_desktop > 0 -%}
+  @media (min-width: 768px) { #sbs-{{ section.id }} .sbs__field .select { font-size: {{ section.settings.text_select_desktop }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_select_mobile > 0 -%}
+  @media (max-width: 767px) { #sbs-{{ section.id }} .sbs__field .select { font-size: {{ section.settings.text_select_mobile }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_fit_desktop > 0 -%}
+  @media (min-width: 768px) { #sbs-{{ section.id }} .sbs__fit { font-size: {{ section.settings.text_fit_desktop }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_fit_mobile > 0 -%}
+  @media (max-width: 767px) { #sbs-{{ section.id }} .sbs__fit { font-size: {{ section.settings.text_fit_mobile }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_link_desktop > 0 -%}
+  @media (min-width: 768px) { #sbs-{{ section.id }} .sbs__back, #sbs-{{ section.id }} .sbs__chart { font-size: {{ section.settings.text_link_desktop }}px; } }
+  {%- endif -%}
+  {%- if section.settings.text_link_mobile > 0 -%}
+  @media (max-width: 767px) { #sbs-{{ section.id }} .sbs__back, #sbs-{{ section.id }} .sbs__chart { font-size: {{ section.settings.text_link_mobile }}px; } }
+  {%- endif -%}
+
   /* TBG custom code: carousel */
   #size-products-carousel-{{ section.id }} .title-wrapper { margin-bottom: var(--sp-4) !important; }
   .size-products-container .product-card[data-sizes] { display: none; }
@@ -1230,12 +1262,18 @@
       });
     });
 
+    // TBG custom code: fit note shows 2-character sizes (S -> SM, M -> MD, L -> LG); dropdown text unchanged.
+    var TWO_CHAR = { S: 'SM', M: 'MD', L: 'LG' };
+    function twoCharSize(label) {
+      return (label || '').replace(/\b([SML])\b/g, function (m) { return TWO_CHAR[m]; });
+    }
+
     /* TBG custom code: fit note = "Brand size -> Titan size" (once a size is picked) + brand fit text */
     function updateFit(entry, size) {
       var fit = entry && entry.fit ? entry.fit : '';
       var showMap = !!(entry && size);
       fitText.textContent = fit;
-      fitFrom.textContent = showMap ? entry.brand + ' ' + sizeSel.options[sizeSel.selectedIndex].text : '';
+      fitFrom.textContent = showMap ? entry.brand + ' ' + twoCharSize(sizeSel.options[sizeSel.selectedIndex].text) : '';
       fitTo.textContent = showMap ? 'Titan ' + size : '';
       fitMap.hidden = !showMap;
       fitBox.classList.toggle('sbs__fit--map', showMap);
@@ -1681,6 +1719,111 @@
       "label": "Extra collection filters",
       "default": "filter.v.m.custom.variant_has_inventory=1",
       "info": "Added to the link before the size filter (filter.v.option.size)."
+    },
+    {
+      "type": "header",
+      "content": "Text sizes",
+      "info": "0 = built-in size."
+    },
+    {
+      "type": "range",
+      "id": "text_title_desktop",
+      "label": "Panel title (desktop)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_title_mobile",
+      "label": "Panel title (mobile)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_sub_desktop",
+      "label": "Find my size subtitle (desktop)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_sub_mobile",
+      "label": "Find my size subtitle (mobile)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_select_desktop",
+      "label": "Dropdown text (desktop)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_select_mobile",
+      "label": "Dropdown text (mobile)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_fit_desktop",
+      "label": "Fit note text (desktop)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_fit_mobile",
+      "label": "Fit note text (mobile)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_link_desktop",
+      "label": "Go back / size chart links (desktop)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_link_mobile",
+      "label": "Go back / size chart links (mobile)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
     },
     {
       "type": "header",
