@@ -40,6 +40,8 @@
   #sbs-{{ section.id }} {
     --sbs-accent: {{ accent }};
     --sbs-gap: 2rem;
+    /* TBG custom code: fixed field/button width on tablet+desktop so they don't stretch with the content */
+    --sbs-col: {{ section.settings.field_width_desktop | default: 256 }}px;
     overflow: hidden;
   }
   /* Desktop only: square image pinned right, full section height (fade to black is baked into the image). */
@@ -119,7 +121,7 @@
 
   #sbs-{{ section.id }} .sbs__grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, var(--sbs-col)));
     gap: var(--sbs-gap);
   }
   #sbs-{{ section.id }} .sbs__field { display: flex; flex-direction: column; min-width: 0; }
@@ -211,7 +213,7 @@
   #sbs-{{ section.id }} .sbs__shop[aria-disabled="true"] .icon { display: none; }
 
   #sbs-{{ section.id }} .sbs__fit {
-    max-width: calc((100% * 2 - var(--sbs-gap)) / 3);
+    max-width: min(calc(var(--sbs-col) * 2 + var(--sbs-gap)), calc((100% * 2 - var(--sbs-gap)) / 3));
     margin: 1rem 0 0;
     padding: 0.625rem 1.25rem;
     line-height: 1.4;
@@ -1719,6 +1721,17 @@
       "label": "Extra collection filters",
       "default": "filter.v.m.custom.variant_has_inventory=1",
       "info": "Added to the link before the size filter (filter.v.option.size)."
+    },
+    {
+      "type": "range",
+      "id": "field_width_desktop",
+      "label": "Field/button width (desktop)",
+      "min": 160,
+      "max": 400,
+      "step": 8,
+      "unit": "px",
+      "default": 256,
+      "info": "Width of each dropdown and button on tablet/desktop. Mobile is full width."
     },
     {
       "type": "header",
