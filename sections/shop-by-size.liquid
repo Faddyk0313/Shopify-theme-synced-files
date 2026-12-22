@@ -21,6 +21,8 @@
   assign senior_url = senior_collection.url | default: '/collections/senior-battlegear'
 
   assign shop_label = section.settings.shop_label | default: 'Shop'
+  # TBG custom code: Find my size Shop button label (e.g. "Shop Titan YTH-LG")
+  assign find_shop_label = section.settings.find_shop_label | default: 'Shop Titan'
   assign accent = section.settings.color_accent | default: '#e2fb31'
   assign carousel_bg = section.settings.color_background_carousel | default: '#000000'
   assign carousel_text = section.settings.color_text_carousel | default: '#ffffff'
@@ -129,7 +131,8 @@
   /* Selects + Shop buttons use theme .field/.select and .button styles; only layout tweaks here. */
   #sbs-{{ section.id }} .sbs__controls {
     --color-button-background: {{ section.settings.shop_button_background.rgb | default: '226 251 49' }};
-    --color-button-border: var(--color-button-background);
+    /* TBG custom code: button border color setting */
+    --color-button-border: {{ section.settings.shop_button_border.rgb | default: '226 251 49' }};
     --color-button-text: {{ section.settings.shop_button_text.rgb | default: '0 0 0' }};
     /* Theme inputs have no border (fill only), which is invisible on a dark background. */
     --inputs-border-width: 1px;
@@ -145,6 +148,32 @@
     /* TBG custom code: uppercase Shop button label */
     text-transform: uppercase;
   }
+  /* TBG custom code: button size (mobile/desktop), radius and hover color settings */
+  #sbs-{{ section.id }} .sbs__shop {
+    --buttons-radius: {{ section.settings.button_radius }}px;
+    height: {{ section.settings.button_height_mobile }}px;
+    padding-inline: 0.75rem;
+    font-size: {{ section.settings.button_font_size_mobile }}px;
+    line-height: 1.15;
+  }
+  @media (min-width: 768px) {
+    #sbs-{{ section.id }} .sbs__shop {
+      height: {{ section.settings.button_height_desktop }}px;
+      padding-inline: 1.25rem;
+      font-size: {{ section.settings.button_font_size_desktop }}px;
+    }
+  }
+  #sbs-{{ section.id }} .sbs__shop .btn-fill {
+    background: none;
+    background-color: {{ section.settings.shop_button_hover_background | default: '#000000' }};
+  }
+  @media (hover: hover) {
+    #sbs-{{ section.id }} .sbs__shop:not([aria-disabled="true"]):hover {
+      --color-button-border: {{ section.settings.shop_button_hover_border.rgb | default: '226 251 49' }};
+      color: {{ section.settings.shop_button_hover_text | default: '#e2fb31' }};
+    }
+  }
+
   /* Inactive: solid grey per design guide, for both button styles. */
   #sbs-{{ section.id }} .sbs__shop[aria-disabled="true"] {
     --color-button-background: 76 76 76;
@@ -168,6 +197,17 @@
   }
   #sbs-{{ section.id }} .sbs__fit[hidden] { display: none; }
   #sbs-{{ section.id }} .sbs__fit strong { margin-right: 0.25rem; text-transform: uppercase; }
+  /* TBG custom code: fit note mapping line (Brand size -> Titan size), fit text on its own line */
+  #sbs-{{ section.id }} .sbs__fit-map[hidden] { display: none; }
+  #sbs-{{ section.id }} .sbs__fit-arrow {
+    display: inline-block;
+    width: 1.75em;
+    height: 1em;
+    margin: 0 0.375em;
+    color: var(--sbs-accent);
+    vertical-align: -0.125em;
+  }
+  #sbs-{{ section.id }} .sbs__fit--map [data-sbs-fit-text] { display: block; }
   #sbs-{{ section.id }} .sbs__foot { margin-top: 1rem; }
   #sbs-{{ section.id }} .sbs__chart {
     color: inherit;
@@ -189,9 +229,23 @@
     #sbs-{{ section.id }} .sbs__title { margin-bottom: 0.625rem; }
     #sbs-{{ section.id }} .sbs__head { margin-bottom: 0.75rem; }
     #sbs-{{ section.id }} .sbs__sub::before { width: 2px; margin: 0 0.625rem 0 0.5rem; }
-    #sbs-{{ section.id }} .sbs__grid { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
-    #sbs-{{ section.id }} .sbs__field--brand { grid-column: 1 / -1; }
     #sbs-{{ section.id }} .sbs__fit { max-width: none; padding: 0.625rem 0.875rem; border-left-width: 4px; }
+
+    /* TBG custom code: mobile order per design guide.
+       Know: select, then full-width Shop. Find: brand | size, fit note, full-width Shop, size chart. */
+    #sbs-{{ section.id }} .sbs__panel--know .sbs__grid { grid-template-columns: minmax(0, 1fr); }
+    #sbs-{{ section.id }} .sbs__panel--find:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--sbs-gap);
+    }
+    #sbs-{{ section.id }} .sbs__panel--find > * { grid-column: 1 / -1; }
+    #sbs-{{ section.id }} .sbs__panel--find .sbs__grid { display: contents; }
+    #sbs-{{ section.id }} .sbs__panel--find .sbs__field--brand { grid-column: 1; }
+    #sbs-{{ section.id }} .sbs__panel--find .sbs__field--size { grid-column: 2; }
+    #sbs-{{ section.id }} .sbs__panel--find .sbs__fit { order: 1; margin-top: var(--sbs-gap); }
+    #sbs-{{ section.id }} .sbs__panel--find .sbs__field--shop { grid-column: 1 / -1; order: 2; margin-top: var(--sbs-gap); }
+    #sbs-{{ section.id }} .sbs__panel--find .sbs__foot { order: 3; }
   }
 
   /* TBG custom code: carousel */
@@ -477,7 +531,7 @@
               </select>
               {%- render 'icon', icon: 'chevron-up', size: 'sm', class: 'absolute pointer-events-none' -%}
           </div>
-          <div class="sbs__field field">
+          <div class="sbs__field sbs__field--size field">
             <select
                 id="sbs-size-{{ section.id }}"
                 class="select"
@@ -489,18 +543,19 @@
               </select>
               {%- render 'icon', icon: 'chevron-up', size: 'sm', class: 'absolute pointer-events-none' -%}
           </div>
-          <div class="sbs__field field">
+          <div class="sbs__field sbs__field--shop field">
             <a
               class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md{% if section.settings.show_button_icon %} icon-with-text{% endif %}"
               href="{{ youth_url }}"
               data-sbs-find-shop
+              data-shop-label="{{ find_shop_label | escape }}"
               aria-disabled="true"
               tabindex="-1"
               is="hover-link"
             >
               <span class="btn-fill" data-fill></span>
               <span class="btn-text">
-                <span data-sbs-shop-text>{{ shop_label }}</span>
+                <span data-sbs-shop-text>{{ find_shop_label }}</span>
                 {%- comment -%} TBG custom code: arrow icon toggle {%- endcomment -%}{%- if section.settings.show_button_icon -%}{%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}{%- endif -%}
               </span>
             </a>
@@ -509,6 +564,12 @@
 
         <p class="sbs__fit subtext-md" data-sbs-fit aria-live="polite" hidden>
           <strong>{{ section.settings.fit_label | default: 'Fit Note:' }}</strong>
+          {%- comment -%} TBG custom code: mapping line, filled when a brand size is picked {%- endcomment -%}
+          <span class="sbs__fit-map" data-sbs-fit-map hidden>
+            <span data-sbs-fit-from></span>
+            <svg class="sbs__fit-arrow" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 8h25M19 1l7 7-7 7"/></svg>
+            <span data-sbs-fit-to></span>
+          </span>
           <span data-sbs-fit-text></span>
         </p>
 
@@ -960,6 +1021,9 @@
     var findShop = root.querySelector('[data-sbs-find-shop]');
     var fitBox = root.querySelector('[data-sbs-fit]');
     var fitText = root.querySelector('[data-sbs-fit-text]');
+    var fitMap = root.querySelector('[data-sbs-fit-map]');
+    var fitFrom = root.querySelector('[data-sbs-fit-from]');
+    var fitTo = root.querySelector('[data-sbs-fit-to]');
     var sizePlaceholder = sizeSel.options[0].text;
     // TBG custom code: step flow elements
     var chooseStep = root.querySelector('[data-sbs-choose]');
@@ -997,14 +1061,16 @@
 
     function setShop(link, size) {
       var text = link.querySelector('[data-sbs-shop-text]');
+      // TBG custom code: per-button label (Find my size uses "Shop Titan")
+      var label = link.getAttribute('data-shop-label') || shopLabel;
       if (!size) {
-        text.textContent = shopLabel;
+        text.textContent = label;
         link.setAttribute('aria-disabled', 'true');
         link.setAttribute('tabindex', '-1');
         link.setAttribute('href', youthUrl);
         return;
       }
-      text.textContent = shopLabel + ' ' + size;
+      text.textContent = label + ' ' + size;
       link.setAttribute('href', collectionUrl(size));
       link.removeAttribute('aria-disabled');
       link.removeAttribute('tabindex');
@@ -1080,8 +1146,7 @@
       sizeSel.innerHTML = '';
       sizeSel.add(new Option(sizePlaceholder, ''));
       sizeSel.disabled = true;
-      fitBox.hidden = true;
-      fitText.textContent = '';
+      updateFit(null, '');
       setShop(findShop, '');
     }
 
@@ -1134,6 +1199,18 @@
       });
     });
 
+    /* TBG custom code: fit note = "Brand size -> Titan size" (once a size is picked) + brand fit text */
+    function updateFit(entry, size) {
+      var fit = entry && entry.fit ? entry.fit : '';
+      var showMap = !!(entry && size);
+      fitText.textContent = fit;
+      fitFrom.textContent = showMap ? entry.brand + ' ' + sizeSel.options[sizeSel.selectedIndex].text : '';
+      fitTo.textContent = showMap ? 'Titan ' + size : '';
+      fitMap.hidden = !showMap;
+      fitBox.classList.toggle('sbs__fit--map', showMap);
+      fitBox.hidden = !(fit || showMap);
+    }
+
     /* Know your size */
     knowSel.addEventListener('change', function () {
       var size = knowSel.value;
@@ -1151,8 +1228,7 @@
       sizeSel.innerHTML = '';
       sizeSel.add(new Option(sizePlaceholder, ''));
       setShop(findShop, '');
-      fitText.textContent = entry && entry.fit ? entry.fit : '';
-      fitBox.hidden = !(entry && entry.fit);
+      updateFit(entry, '');
       if (!entry) {
         sizeSel.disabled = true;
         return;
@@ -1166,6 +1242,7 @@
     sizeSel.addEventListener('change', function () {
       var size = sizeSel.value;
       setShop(findShop, size);
+      updateFit(maps[brandSel.value], size);
       if (size) storeSize(size);
       showCarousel(size);
     });
@@ -1334,7 +1411,8 @@
     },
     {
       "type": "header",
-      "content": "Shop button"
+      "content": "Buttons",
+      "info": "Applies to the step 1 buttons and the Shop buttons."
     },
     {
       "type": "text",
@@ -1342,6 +1420,13 @@
       "label": "Button label",
       "default": "Shop",
       "info": "The selected size is added after the label, e.g. \"Shop YTH-SM\"."
+    },
+    {
+      "type": "text",
+      "id": "find_shop_label",
+      "label": "Find my size button label",
+      "default": "Shop Titan",
+      "info": "e.g. \"Shop Titan YTH-LG\"."
     },
     {
       "type": "select",
@@ -1371,6 +1456,80 @@
       "id": "shop_button_text",
       "label": "Button text color",
       "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "shop_button_border",
+      "label": "Button border color",
+      "default": "#e2fb31"
+    },
+    {
+      "type": "color",
+      "id": "shop_button_hover_background",
+      "label": "Button hover color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "shop_button_hover_text",
+      "label": "Button hover text color",
+      "default": "#e2fb31"
+    },
+    {
+      "type": "color",
+      "id": "shop_button_hover_border",
+      "label": "Button hover border color",
+      "default": "#e2fb31"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "button_font_size_desktop",
+      "label": "Button text size (desktop)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_font_size_mobile",
+      "label": "Button text size (mobile)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "button_height_desktop",
+      "label": "Button height (desktop)",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "button_height_mobile",
+      "label": "Button height (mobile)",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
     },
     {
       "type": "collection",
