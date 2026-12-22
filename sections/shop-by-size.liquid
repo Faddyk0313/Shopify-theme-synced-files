@@ -365,7 +365,7 @@
             <div class="sbs__field field">
               <button
                 type="button"
-                class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md icon-with-text"
+                class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md{% if section.settings.show_button_icon %} icon-with-text{% endif %}"
                 data-sbs-open="{{ flow_key }}"
                 aria-expanded="false"
                 is="hover-button"
@@ -373,7 +373,7 @@
                 <span class="btn-fill" data-fill></span>
                 <span class="btn-text">
                   <span>{{ flow_label | escape }}</span>
-                  {%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}
+                  {%- comment -%} TBG custom code: arrow icon toggle {%- endcomment -%}{%- if section.settings.show_button_icon -%}{%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}{%- endif -%}
                 </span>
               </button>
             </div>
@@ -428,7 +428,7 @@
           </div>
           <div class="sbs__field field">
             <a
-              class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md icon-with-text"
+              class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md{% if section.settings.show_button_icon %} icon-with-text{% endif %}"
               href="{{ youth_url }}"
               data-sbs-know-shop
               aria-disabled="true"
@@ -438,7 +438,7 @@
               <span class="btn-fill" data-fill></span>
               <span class="btn-text">
                 <span data-sbs-shop-text>{{ shop_label }}</span>
-                {%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}
+                {%- comment -%} TBG custom code: arrow icon toggle {%- endcomment -%}{%- if section.settings.show_button_icon -%}{%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}{%- endif -%}
               </span>
             </a>
           </div>
@@ -491,7 +491,7 @@
           </div>
           <div class="sbs__field field">
             <a
-              class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md icon-with-text"
+              class="sbs__shop button button--{{ section.settings.shop_button_style | default: 'primary' }} button--md{% if section.settings.show_button_icon %} icon-with-text{% endif %}"
               href="{{ youth_url }}"
               data-sbs-find-shop
               aria-disabled="true"
@@ -501,7 +501,7 @@
               <span class="btn-fill" data-fill></span>
               <span class="btn-text">
                 <span data-sbs-shop-text>{{ shop_label }}</span>
-                {%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}
+                {%- comment -%} TBG custom code: arrow icon toggle {%- endcomment -%}{%- if section.settings.show_button_icon -%}{%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}{%- endif -%}
               </span>
             </a>
           </div>
@@ -1352,6 +1352,13 @@
         { "value": "secondary", "label": "Secondary" }
       ],
       "default": "primary"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button_icon",
+      "label": "Show arrow icon on buttons",
+      "default": true,
+      "info": "Applies to the step 1 buttons and the Shop buttons."
     },
     {
       "type": "color",
