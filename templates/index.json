@@ -710,6 +710,7 @@
     },
     "size_based_products_6ab66e": {
       "type": "size-based-products",
+      "disabled": true,
       "name": "Size-Based Products",
       "settings": {
         "heading": "SHOP BY SIZE",
@@ -793,12 +794,14 @@
         "brand_warroad",
         "brand_aycane"
       ],
-      "disabled": true,
       "name": "Shop By Size (New)",
       "settings": {
         "heading": "SHOP BY SIZE",
         "heading_size": "title-md",
         "heading_tag": "h2",
+        "find_button_label": "Find My Size",
+        "know_button_label": "Know Your Size",
+        "back_label": "Back",
         "know_title": "Know your size",
         "button-text": "Select your Titan size",
         "find_title": "Find my size",
@@ -835,8 +838,8 @@
         "carousel_on_desktop": false,
         "columns_mobile": "2",
         "swipe_on_mobile": false,
-        "padding_top": 20,
-        "padding_bottom": 20,
+        "padding_top": 80,
+        "padding_bottom": 80,
         "divider": false,
         "full_width": false,
         "rounded": false
