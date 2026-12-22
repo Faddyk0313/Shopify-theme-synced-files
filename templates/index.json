@@ -710,6 +710,7 @@
     },
     "size_based_products_6ab66e": {
       "type": "size-based-products",
+      "disabled": true,
       "name": "Size-Based Products",
       "settings": {
         "heading": "SHOP BY SIZE",
@@ -793,7 +794,6 @@
         "brand_warroad",
         "brand_aycane"
       ],
-      "disabled": true,
       "name": "Shop By Size (New)",
       "settings": {
         "heading": "SHOP BY SIZE",
@@ -843,6 +843,8 @@
         "senior_collection": "",
         "collection_filter_params": "filter.v.m.custom.variant_has_inventory=1",
         "field_width_desktop": 256,
+        "dropdown_height_desktop": 0,
+        "dropdown_height_mobile": 44,
         "text_title_desktop": 16,
         "text_title_mobile": 12,
         "text_sub_desktop": 16,
