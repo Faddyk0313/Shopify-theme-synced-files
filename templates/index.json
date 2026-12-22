@@ -753,6 +753,14 @@
             "fit": "Titan - more athletic through the body"
           }
         },
+        "brand_3CyqUK": {
+          "type": "brand",
+          "settings": {
+            "brand": "",
+            "map": "",
+            "fit": ""
+          }
+        },
         "brand_ccm": {
           "type": "brand",
           "settings": {
@@ -788,6 +796,7 @@
       },
       "block_order": [
         "brand_bauer",
+        "brand_3CyqUK",
         "brand_ccm",
         "brand_shockdoctor",
         "brand_warroad",
@@ -802,6 +811,19 @@
         "find_button_label": "Find My Size",
         "know_button_label": "Know Your Size",
         "back_label": "Go Back",
+        "step1_button_style": "primary",
+        "step1_show_icon": false,
+        "step1_button_background": "#FFFFFF",
+        "step1_button_text": "#000000",
+        "step1_button_border": "#FFFFFF",
+        "step1_button_hover_background": "#000000",
+        "step1_button_hover_text": "#FFFFFF",
+        "step1_button_hover_border": "#FFFFFF",
+        "step1_button_radius": 12,
+        "step1_button_font_size_desktop": 16,
+        "step1_button_font_size_mobile": 13,
+        "step1_button_height_desktop": 52,
+        "step1_button_height_mobile": 48,
         "know_title": "Know your size",
         "button-text": "Select your Titan size",
         "find_title": "Find my size",
