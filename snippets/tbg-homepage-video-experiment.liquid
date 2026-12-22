@@ -19,7 +19,11 @@
                                  on screen, not only play time). Sent when the tab is hidden or the page is left, only if
                                  at least 1s accrued since the last send (usually once per page view), with
                                  seconds_on_screen  time at least half the video was on screen while the tab was visible
-                                 seconds_playing    part of that time the video was playing
+                                 seconds_playing    part of that time the video was playing (muted or not)
+                                 seconds_with_sound part of that playing time with sound on (added 22 Dec 2026, Fahd)
+                                 furthest_second    furthest point reached in the video so far this page view
+                                 video_duration     length of the video in seconds (241)
+                                 never_played       on screen 3s+ but the video never started (autoplay blocked, no tap)
 {%- enddoc -%}
 
 {% comment %} TBG custom code {% endcomment %}
@@ -116,35 +120,53 @@
       let inView = false;
       let wasOn = false;
       let wasPlaying = false;
+      let wasSound = false;
       let lastAt = performance.now();
       let screenMs = 0;
       let playMs = 0;
+      let soundMs = 0;
+      let furthest = 0;
       let sentScreenMs = 0;
       let sentPlayMs = 0;
+      let sentSoundMs = 0;
       function update() {
         const now = performance.now();
         const dt = now - lastAt;
         if (wasOn) screenMs += dt;
         if (wasOn && wasPlaying) playMs += dt;
+        if (wasOn && wasPlaying && wasSound) soundMs += dt;
         lastAt = now;
         wasOn = inView && document.visibilityState === 'visible';
         wasPlaying = !video.paused && !video.ended;
+        wasSound = !video.muted && video.volume > 0;
       }
       new IntersectionObserver((entries) => {
         update();
         inView = entries[entries.length - 1].intersectionRatio >= 0.5;
         update();
       }, { threshold: [0, 0.5] }).observe(box);
-      ['playing', 'pause', 'ended'].forEach((type) => video.addEventListener(type, update));
+      ['playing', 'pause', 'ended', 'volumechange'].forEach((type) => video.addEventListener(type, update));
+      // Furthest point reached in the video (muted or not), in seconds. Restarting with sound goes back to 0 but keeps this.
+      video.addEventListener('timeupdate', () => { if (video.currentTime > furthest) furthest = video.currentTime; });
       function flush() {
         update();
         const screenSecs = Math.round((screenMs - sentScreenMs) / 1000);
         if (screenSecs < 1) return;
         const playSecs = Math.round((playMs - sentPlayMs) / 1000);
+        const soundSecs = Math.round((soundMs - sentSoundMs) / 1000);
         sentScreenMs = screenMs;
         sentPlayMs = playMs;
+        sentSoundMs = soundMs;
         // sendBeacon so the event survives the page closing
-        send('Homepage Video Time On Screen', { seconds_on_screen: screenSecs, seconds_playing: Math.min(playSecs, screenSecs) }, { transport: 'sendBeacon' });
+        send('Homepage Video Time On Screen', {
+          seconds_on_screen: screenSecs,
+          seconds_playing: Math.min(playSecs, screenSecs),
+          seconds_with_sound: Math.min(soundSecs, playSecs, screenSecs),
+          furthest_second: Math.floor(furthest),
+          video_duration: Math.round(video.duration) || null,
+          // on screen 3s+ but never played: autoplay was blocked (e.g. iPhone Low Power Mode) and they didn't tap play
+          never_played: furthest === 0 && screenSecs >= 3,
+        }, { transport: 'sendBeacon' });
       }
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') flush(); else update();
