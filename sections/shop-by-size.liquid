@@ -149,6 +149,8 @@
   /* TBG custom code: button size (mobile/desktop), radius and hover color settings */
   #sbs-{{ section.id }} .sbs__shop {
     --buttons-radius: {{ section.settings.button_radius }}px;
+    /* TBG custom code: bold button labels per design */
+    font-weight: 700;
     height: {{ section.settings.button_height_mobile }}px;
     padding-inline: 0.75rem;
     font-size: {{ section.settings.button_font_size_mobile }}px;
@@ -279,6 +281,14 @@
     #sbs-{{ section.id }} .sbs__panel--find .sbs__field--shop { grid-column: 1 / -1; order: 2; margin-top: var(--sbs-gap); }
     #sbs-{{ section.id }} .sbs__panel--find .sbs__foot { order: 3; }
   }
+
+  /* TBG custom code: dropdown height settings (0 = theme input height) */
+  {%- if section.settings.dropdown_height_desktop > 0 -%}
+  @media (min-width: 768px) { #sbs-{{ section.id }} .sbs__field .select { height: {{ section.settings.dropdown_height_desktop }}px; } }
+  {%- endif -%}
+  {%- if section.settings.dropdown_height_mobile > 0 -%}
+  @media (max-width: 767px) { #sbs-{{ section.id }} .sbs__field .select { height: {{ section.settings.dropdown_height_mobile }}px; } }
+  {%- endif -%}
 
   /* TBG custom code: text size settings (0 = built-in size) */
   {%- if section.settings.text_title_desktop > 0 -%}
@@ -620,7 +630,7 @@
             >
               <span class="btn-fill" data-fill></span>
               <span class="btn-text">
-                <span data-sbs-shop-text>{{ find_shop_label }}</span>
+                <span data-sbs-shop-text>{{ shop_label }}</span>
                 {%- comment -%} TBG custom code: arrow icon toggle {%- endcomment -%}{%- if section.settings.show_button_icon -%}{%- render 'icon', icon: 'arrow-right', size: 'sm', class: 'transform' -%}{%- endif -%}
               </span>
             </a>
@@ -1129,7 +1139,8 @@
       // TBG custom code: per-button label (Find my size uses "Shop Titan")
       var label = link.getAttribute('data-shop-label') || shopLabel;
       if (!size) {
-        text.textContent = label;
+        // TBG custom code: inactive buttons always read the plain Shop label
+        text.textContent = shopLabel;
         link.setAttribute('aria-disabled', 'true');
         link.setAttribute('tabindex', '-1');
         link.setAttribute('href', youthUrl);
@@ -1732,6 +1743,28 @@
       "unit": "px",
       "default": 256,
       "info": "Width of each dropdown and button on tablet/desktop. Mobile is full width."
+    },
+    {
+      "type": "range",
+      "id": "dropdown_height_desktop",
+      "label": "Dropdown height (desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "info": "0 = theme input height."
+    },
+    {
+      "type": "range",
+      "id": "dropdown_height_mobile",
+      "label": "Dropdown height (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "info": "0 = theme input height."
     },
     {
       "type": "header",
