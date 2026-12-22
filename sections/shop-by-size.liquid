@@ -3,7 +3,7 @@
   Know your size: pick a Titan size -> Shop button links to the Youth/Senior collection filtered by that size.
   Find my size: pick another brand + its size -> mapped Titan size (brand blocks) -> same Shop link.
   Step flow: step 1 = heading + Find my size / Know your size buttons; step 2 = the chosen panel
-  in place of the buttons, with a back chevron to step 1 (resets selections, hides carousel).
+  in place of the buttons, with a "Go back" link to step 1 (resets selections, hides carousel).
   Only one panel is active at a time. The active Titan size is saved as localStorage `userSize`
   (shared with PDP / product cards) and drives the in-stock carousel below.
   On load the section always starts at step 1 (a stored `userSize` is not preselected).
@@ -73,31 +73,27 @@
     color: inherit;
   }
 
-  /* TBG custom code: step flow (step 1 choice buttons, step 2 one panel + back chevron) */
+  /* TBG custom code: step flow (step 1 choice buttons, step 2 one panel + Go back link) */
   #sbs-{{ section.id }} .sbs__choose[hidden],
   #sbs-{{ section.id }} .sbs__panel[hidden] { display: none; }
-  /* TBG custom code: back chevron centered with the panel heading */
-  #sbs-{{ section.id }} .sbs__panel .sbs__head {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-  #sbs-{{ section.id }} .sbs__head-text { min-width: 0; }
+  /* TBG custom code: "Go back" link above the panel heading, small like the size chart link */
   #sbs-{{ section.id }} .sbs__back {
     display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    margin-left: -0.625rem;
+    gap: 0.25rem;
+    margin: 0 0 0.75rem;
     padding: 0;
     color: inherit;
     background: none;
     border: 0;
     cursor: pointer;
+    justify-self: start;
   }
-  #sbs-{{ section.id }} .sbs__back .icon { width: 2rem; height: 2rem; stroke-width: 1.75; }
+  #sbs-{{ section.id }} .sbs__back .icon { width: 0.875rem; height: 0.875rem; flex-shrink: 0; }
+  #sbs-{{ section.id }} .sbs__back-text {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   #sbs-{{ section.id }} .sbs__title {
     margin: 0 0 0.875rem;
     color: inherit;
@@ -437,8 +433,9 @@
 
       {%- capture back_button -%}
         {%- comment -%} TBG custom code: back to step 1 {%- endcomment -%}
-        <button type="button" class="sbs__back" data-sbs-back aria-label="{{ section.settings.back_label | default: 'Back' | escape }}">
+        <button type="button" class="sbs__back text-sm" data-sbs-back>
           {%- render 'icon', icon: 'chevron-left', size: 'sm' -%}
+          <span class="sbs__back-text">{{ section.settings.back_label | default: 'Go back' | escape }}</span>
         </button>
       {%- endcapture -%}
 
@@ -457,8 +454,8 @@
 
       {%- comment -%} Know your size (step 2) {%- endcomment -%}
       <div class="sbs__panel sbs__panel--know" id="sbs-panel-know-{{ section.id }}" data-sbs-panel="know" hidden>
+        {{- back_button -}}
         <div class="sbs__head">
-          {{- back_button -}}
           <div class="sbs__head-text">
             {%- if section.settings.know_title != blank -%}
               <h3 class="sbs__title heading subtext-lg">{{ section.settings.know_title }}</h3>
@@ -503,8 +500,8 @@
 
       {%- comment -%} Find my size (step 2) {%- endcomment -%}
       <div class="sbs__panel sbs__panel--find" id="sbs-panel-find-{{ section.id }}" data-sbs-panel="find" hidden>
+        {{- back_button -}}
         <div class="sbs__head">
-          {{- back_button -}}
           <div class="sbs__head-text">
             {%- if section.settings.find_title != blank -%}
               <h3 class="sbs__title heading subtext-lg">{{ section.settings.find_title }}</h3>
@@ -1343,8 +1340,8 @@
     {
       "type": "text",
       "id": "back_label",
-      "label": "Back button accessible label",
-      "default": "Back"
+      "label": "Back link text",
+      "default": "Go back"
     },
     {
       "type": "header",
