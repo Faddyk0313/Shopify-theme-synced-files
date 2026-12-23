@@ -78,6 +78,8 @@
     {% render 'wsg-custom' %}
     {%- comment -%} PostHog T5 sizing events {%- endcomment -%}
     {%- render 'tbg-size-tracking' -%}
+    {%- comment -%} TBG custom code: Shop By Size picks to Klaviyo when the email is known {%- endcomment -%}
+    {%- render 'tbg-shop-by-size-klaviyo' -%}
     {%- comment -%} TBG custom code: PostHog loader (early on the homepage, for the homepage video test) {%- endcomment -%}
     {%- render 'tbg-posthog-init' -%}
 
