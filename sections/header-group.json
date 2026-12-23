@@ -19,7 +19,7 @@
           "settings": {
             "icon": "none",
             "text": "🎁 Too late to ship? Give a Titan eGift card",
-            "link": "shopify://policies/shipping-policy",
+            "link": "shopify://products/titan-battlegear-gift-card",
             "hide_icon_mobile": true,
             "text_mobile": "",
             "highlighted_text": "none",
