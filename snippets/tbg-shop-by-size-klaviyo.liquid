@@ -1,6 +1,6 @@
 {%- doc -%}
   TBG custom code
-  Sends Shop By Size picks (brand, current size, Titan size) to Klaviyo when the shopper's email is known.
+  Sends Shop By Size "Find my size" picks (brand, current size, Titan size) to Klaviyo when the shopper's email is known.
   Defines window.tbgSbsKlaviyo.send(props), called from snippets/tbg-size-tracking.liquid right after
   the PostHog "Size Selector Option Clicked" event. PostHog always gets the pick; Klaviyo only gets it with an email.
 
@@ -10,7 +10,7 @@
   No email from either: nothing goes to Klaviyo.
 
   In Klaviyo: event "Shop By Size Selected", plus profile properties "Titan Size", "Current Brand" and
-  "Current Brand Size". "Know your size" has no brand, so it leaves the two brand properties as they were.
+  "Current Brand Size". "Know your size" picks go to PostHog only.
   This does not subscribe anyone to marketing. The email is never sent to PostHog.
   Rendered once from layout/theme.liquid (head), before Alia loads, so no signup is missed.
 {%- enddoc -%}
@@ -63,7 +63,7 @@
         if (props.from_brand && props.from_size) pick['Current Brand Size'] = props.from_size;
 
         var profile = { email: email };
-        var event = { 'Size Source': props.size_source };
+        var event = {};
         for (var k in pick) { profile[k] = pick[k]; event[k] = pick[k]; }
 
         whenKlaviyoReady(function (klaviyo) {
