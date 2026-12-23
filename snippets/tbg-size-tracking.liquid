@@ -351,6 +351,8 @@
           props.from_size = t.options[t.selectedIndex].text;
         }
         send('Size Selector Option Clicked', props);
+        // TBG custom code: Find my size picks also go to Klaviyo when we know the shopper's email (snippets/tbg-shop-by-size-klaviyo.liquid)
+        try { if (isFind && window.tbgSbsKlaviyo) window.tbgSbsKlaviyo.send(props); } catch (err) {}
         return;
       }
 

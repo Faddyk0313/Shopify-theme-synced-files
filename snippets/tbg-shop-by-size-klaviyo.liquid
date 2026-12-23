@@ -1,0 +1,78 @@
+{%- doc -%}
+  TBG custom code
+  Sends Shop By Size "Find my size" picks (brand, current size, Titan size) to Klaviyo when the shopper's email is known.
+  Defines window.tbgSbsKlaviyo.send(props), called from snippets/tbg-size-tracking.liquid right after
+  the PostHog "Size Selector Option Clicked" event. PostHog always gets the pick; Klaviyo only gets it with an email.
+
+  Email sources, in order:
+    1. Logged-in customer.
+    2. Email submitted in an Alia popup (Alia's "alia:signup" browser event), remembered in localStorage.
+  No email from either: nothing goes to Klaviyo.
+
+  In Klaviyo: event "Shop By Size Selected", plus profile properties "Titan Size", "Current Brand" and
+  "Current Brand Size". "Know your size" picks go to PostHog only.
+  This does not subscribe anyone to marketing. The email is never sent to PostHog.
+  Rendered once from layout/theme.liquid (head), before Alia loads, so no signup is missed.
+{%- enddoc -%}
+
+<script>
+  (function () {
+    if (window.tbgSbsKlaviyo) return;
+
+    var KEY = 'tbg_alia_email';
+    var customerEmail = {% if customer and customer.email != blank %}{{ customer.email | json }}{% else %}null{% endif %};
+    var aliaEmail = null; // fallback when localStorage is blocked
+
+    document.addEventListener('alia:signup', function (e) {
+      // A phone-only signup has no email: keep the one we may already have.
+      var email = e && e.detail && e.detail.email;
+      if (typeof email !== 'string' || email.indexOf('@') < 1) return;
+      aliaEmail = email.trim();
+      try { localStorage.setItem(KEY, aliaEmail); } catch (err) {}
+    });
+
+    function knownEmail() {
+      if (customerEmail) return customerEmail;
+      if (aliaEmail) return aliaEmail;
+      try { return localStorage.getItem(KEY); } catch (err) { return null; }
+    }
+
+    // Same rule as the PostHog identify in layout/theme.liquid, for marketing consent.
+    function marketingAllowed() {
+      try {
+        var cp = window.Shopify && window.Shopify.customerPrivacy;
+        if (cp && typeof cp.marketingAllowed === 'function') return cp.marketingAllowed();
+      } catch (err) {}
+      return true;
+    }
+
+    // Klaviyo's app embed loads late, so wait for it (up to 30 seconds).
+    function whenKlaviyoReady(fn, tries) {
+      var k = window.klaviyo;
+      if (k && typeof k.identify === 'function' && typeof k.track === 'function') { fn(k); return; }
+      if (tries < 60) setTimeout(function () { whenKlaviyoReady(fn, tries + 1); }, 500);
+    }
+
+    window.tbgSbsKlaviyo = {
+      send: function (props) {
+        var email = knownEmail();
+        if (!email || !props || !props.size || !marketingAllowed()) return;
+
+        var pick = { 'Titan Size': props.size };
+        if (props.from_brand) pick['Current Brand'] = props.from_brand;
+        if (props.from_brand && props.from_size) pick['Current Brand Size'] = props.from_size;
+
+        var profile = { email: email };
+        var event = {};
+        for (var k in pick) { profile[k] = pick[k]; event[k] = pick[k]; }
+
+        whenKlaviyoReady(function (klaviyo) {
+          // Track only after identify is done, so the event lands on this shopper's profile.
+          klaviyo.identify(profile, function () {
+            klaviyo.track('Shop By Size Selected', event);
+          });
+        }, 0);
+      }
+    };
+  })();
+</script>
