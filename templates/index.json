@@ -448,7 +448,6 @@
         "spacing_dfDF44",
         "button_KwJkYG"
       ],
-      "disabled": true,
       "name": "TEASER PUCK",
       "settings": {
         "transparent_header": true,
@@ -555,6 +554,7 @@
         "spacing_TXyVrx",
         "button_WgwTNX"
       ],
+      "disabled": true,
       "name": "PUCKING UGLY",
       "settings": {
         "transparent_header": true,
@@ -859,22 +859,6 @@
         "color_text": "#ffffff",
         "color_background": "#121418",
         "color_accent": "#def96e",
-        "heading_2": "IN STOCK BATTLEGEAR IN SIZE",
-        "heading_2_template": "{size} BATTLEGEAR IN STOCK",
-        "show_size_in_heading": true,
-        "subheading_2": "",
-        "heading_size_2": "title-sm",
-        "heading_alignment_2": "text-left md:items-end md:flex-row",
-        "heading_tag_2": "h2",
-        "source_collections": [],
-        "no_products_text": "Sorry, no products are currently available in this size.",
-        "carousel_light": true,
-        "color_background_carousel": "#000000",
-        "color_text_carousel": "#ffffff",
-        "columns": 5,
-        "carousel_on_desktop": false,
-        "columns_mobile": "2",
-        "swipe_on_mobile": false,
         "padding_top": 44,
         "padding_bottom": 60,
         "divider": false,
