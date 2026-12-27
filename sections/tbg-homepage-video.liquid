@@ -1,14 +1,14 @@
 {% comment %}
-  TBG custom code - Homepage video (PostHog experiment "homepage-video", Dec 2026).
+  TBG custom code - Homepage video (Dec 2026).
   Layout by Alejandro (14 Dec 2026): heading + text on the left, video on the right (desktop); stacked on mobile.
-  Sits right after the "Not all neck guards are created equal" rich text section. In the "video" variant that
-  section is hidden (setting "Replaces section") and this one shows the same copy plus the video, so control is untouched.
-  Hidden by default (control). snippets/tbg-homepage-video-experiment.liquid shows it for the "video" variant.
+  Shown to everyone since 21 Dec 2026 (experiment 712219 ended). It stands in for the "Not all neck guards are created
+  equal" rich text section, which is hidden (setting "Replaces section") because this one shows the same copy plus the video.
+  A/B test "homepage-video-v2": control plays "Video", version 1 plays "Video B". Everything else, thumbnail included, is
+  the same. snippets/tbg-homepage-video-experiment.liquid picks the arm (window.tbgHpVideo) and does the tracking.
   Plays muted when at least half of it is on screen, pauses when it leaves. "Tap for sound" restarts it from the start
   with sound and native controls. The thumbnail (poster) with a play button shows only until the video first starts;
   after that a paused video keeps showing its current frame, so text in the video stays readable (CRO meeting, 21 Dec 2026).
-  The video only starts loading when it comes near the screen, and never in control (display: none).
-  The [data-tbg-hp-video-spot] marker is outside the hidden part, so "Homepage Video Spot Reached" fires in both arms.
+  Only the visitor's own video loads, and only when it comes near the screen.
 {% endcomment %}
 {%- liquid
   assign hpv_video = section.settings.video
@@ -28,11 +28,27 @@
       endif
     endfor
   endif
+
+  # TBG custom code: Video B (version 1 of the homepage-video-v2 test), same rules
+  assign hpv_video_b = section.settings.video_b
+  assign hpv_mp4_b = ''
+  assign hpv_hls_b = ''
+  if hpv_video_b != blank
+    assign hpv_best_h = 0
+    for source in hpv_video_b.sources
+      if source.format == 'm3u8'
+        assign hpv_hls_b = source.url
+      elsif source.format == 'mp4' and source.height <= 720 and source.height > hpv_best_h
+        assign hpv_mp4_b = source.url
+        assign hpv_best_h = source.height
+      endif
+    endfor
+  endif
 -%}
 
 <style>
   {%- if section.settings.replaces_section != blank %}
-  html[data-hp-video="video"] [id$="__{{ section.settings.replaces_section }}"] { display: none !important; }
+  [id$="__{{ section.settings.replaces_section }}"] { display: none !important; }
   {%- endif %}
   #shopify-section-{{ section.id }} {
     --section-padding-top: {{ section.settings.padding_top }}px;
@@ -90,9 +106,7 @@
   }
 </style>
 
-{%- comment -%} display:block is needed: theme.css hides every empty div (div:empty {display:none}), which stopped the marker from ever coming on screen. {%- endcomment -%}
-<div data-tbg-hp-video-spot aria-hidden="true" style="display:block;height:1px"></div>
-<div class="tbg-ab-hp-video section section--padding">
+<div class="section section--padding">
   <div class="page-width relative">
     <div class="hpv">
       {%- if section.settings.heading != blank or section.settings.text != blank -%}
@@ -111,6 +125,9 @@
           <video playsinline muted loop preload="none" controlslist="nodownload" disablepictureinpicture
             {%- if hpv_hls != '' %} data-src-hls="{{ hpv_hls }}"{% endif -%}
             {%- if hpv_mp4 != '' %} data-src-mp4="{{ hpv_mp4 }}"{% endif -%}
+            {%- if hpv_hls_b != '' %} data-src-hls-b="{{ hpv_hls_b }}"{% endif -%}
+            {%- if hpv_mp4_b != '' %} data-src-mp4-b="{{ hpv_mp4_b }}"{% endif -%}
+            {%- if hpv_mp4_b != '' or hpv_hls_b != '' %} data-has-new-video{% endif -%}
           ></video>
         {%- endif -%}
         <button type="button" class="hpv__poster" aria-label="Play video with sound">
@@ -136,20 +153,33 @@
     const box = document.querySelector('#shopify-section-{{ section.id }} [data-tbg-hp-video]');
     const video = box && box.querySelector('video');
     if (!video) return;
+    // TBG custom code: the homepage-video-v2 test decides which video loads (window.tbgHpVideo)
+    const ab = window.tbgHpVideo;
+    let asked = false;
     let loaded = false;
     let unmuted = false;
+    let wantsPlay = false;
 
-    function load() {
+    function setSource(arm) {
       if (loaded) return;
       loaded = true;
+      const useB = arm === 'new-video' && video.hasAttribute('data-has-new-video');
       // Safari plays HLS natively; other browsers use the mp4
-      const hls = video.dataset.srcHls;
-      const mp4 = video.dataset.srcMp4;
+      const hls = useB ? video.dataset.srcHlsB : video.dataset.srcHls;
+      const mp4 = useB ? video.dataset.srcMp4B : video.dataset.srcMp4;
       video.src = hls && video.canPlayType('application/vnd.apple.mpegurl') ? hls : (mp4 || hls);
       video.preload = 'auto';
+      if (wantsPlay) play();
+    }
+    function load() {
+      if (asked) return;
+      asked = true;
+      if (ab) ab.getArm(setSource); else setSource('control');
     }
     function play() {
+      wantsPlay = true;
       load();
+      if (!loaded) return;
       const p = video.play();
       if (p && p.catch) p.catch(() => {});
     }
@@ -160,6 +190,9 @@
       video.muted = false;
       video.loop = false;
       video.controls = true;
+      // A tap has to start the video right away (browsers block sound otherwise), so don't wait for the test's answer
+      load();
+      if (!loaded && ab) ab.decideNow();
       video.currentTime = 0;
       play();
       document.dispatchEvent(new CustomEvent('tbg:hp-video-unmuted'));
@@ -184,7 +217,10 @@
         // isIntersecting is true for any sliver on screen, so check the ratio itself
         const visible = e.isIntersecting && e.intersectionRatio >= 0.5;
         if (visible && !unmuted) play();
-        else if (!visible && !video.paused) video.pause();
+        else if (!visible) {
+          wantsPlay = false;
+          if (!video.paused) video.pause();
+        }
       });
     }, { threshold: 0.5 }).observe(box);
   })();
@@ -198,14 +234,14 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "A/B test: hidden for visitors in the control group (PostHog flag homepage-video). Preview with ?hp_video=video"
+      "content": "A/B test (PostHog flag homepage-video-v2): control plays Video, version 1 plays Video B. Preview with ?hp_video=control or ?hp_video=new"
     },
     {
       "type": "text",
       "id": "replaces_section",
       "label": "Replaces section",
       "default": "custom_rich_text_XqwCi6",
-      "info": "ID of the section this one stands in for when the video shows (it is hidden then). This section repeats its heading and text."
+      "info": "ID of the section this one stands in for (it is hidden). This section repeats its heading and text."
     },
     {
       "type": "textarea",
@@ -244,6 +280,12 @@
       "type": "video",
       "id": "video",
       "label": "Video"
+    },
+    {
+      "type": "video",
+      "id": "video_b",
+      "label": "Video B (A/B test, version 1)",
+      "info": "Half of the visitors see this one while the test runs. Empty = no test."
     },
     {
       "type": "image_picker",

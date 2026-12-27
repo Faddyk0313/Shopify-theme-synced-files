@@ -1,96 +1,128 @@
 {%- doc -%}
   TBG custom code
-  PostHog experiment "Homepage video" (Dec 2026), flag `homepage-video`: control vs `video`, 50/50.
-  Idea: Andries (Slack #conv_rate_optimization, 13 Dec 2026), after the Video In PDP tests (665773, 695539) lost.
+  PostHog experiment "Homepage video v2" (Dec 2026), flag `homepage-video-v2`: `control` (current video) vs `new-video`, 50/50.
+  Only the video file differs. Heading, text, thumbnail, layout and position are the same in both arms.
+  (The first test, 712219 / flag `homepage-video`, ended 21 Dec 2026: the video section now shows for everyone.)
   Rendered in <head> on the homepage only (layout/theme.liquid). PostHog also starts early on the homepage
-  (snippets/tbg-posthog-init.liquid), so the flag resolves fast.
-  CSS hides the video (.tbg-ab-hp-video, sections/tbg-homepage-video.liquid) unless <html data-hp-video="video">.
-  The video sits ~1.5 phone screens down, so the variant swap happens off screen.
+  (snippets/tbg-posthog-init.liquid), so the flag resolves before the visitor scrolls to the video.
 
-  QA preview, not tracked (no flag call, no events): ?hp_video=video | control, remembered for the tab; ?hp_video=off clears it.
+  How it works:
+    - sections/tbg-homepage-video.liquid asks for the arm through window.tbgHpVideo and loads only that arm's video.
+    - The visitor counts in the test (exposure) only when half the video is on screen, same spot in both arms.
+    - Flag off, PostHog blocked, or no answer within 3s of getting near the video: the current video plays and the
+      visitor is not counted.
+    - No "Video B" picked in the section: nobody is counted.
+
+  QA preview, not tracked (no flag call, no events): ?hp_video=new | control, remembered for the tab; ?hp_video=off clears it.
   In QA preview the events are written to the browser console ("[hp-video QA]") instead of being sent.
 
-  Events (all with hp_video_variant):
-    Homepage Video Spot Reached  once per page, both arms, when the spot where the video sits comes on screen
+  Events (all with hp_video_variant: control | new-video | none = not in the test):
+    Homepage Video Spot Reached  once per page, both arms, when half the video first comes on screen (same moment as exposure)
     Homepage Video Played        once per page, first time it starts (muted autoplay)
     Homepage Video Unmuted       visitor tapped "Tap for sound"
-    Homepage Video Progress      percent 25|50|75|100 of the with-sound play, once each per page
-    Homepage Video Time On Screen  video arm only (added 21 Dec 2026, CRO meeting: track how long the video is actually
-                                 on screen, not only play time). Sent when the tab is hidden or the page is left, only if
-                                 at least 1s accrued since the last send (usually once per page view), with
+    Homepage Video Progress      percent 25|50|75|100 of the with-sound play, once each per page. Percent of that video's own
+                                 length, so compare the arms on the seconds fields below instead
+    Homepage Video Time On Screen  sent when the tab is hidden or the page is left, only if at least 1s accrued since the
+                                 last send (usually once per page view), with
                                  seconds_on_screen  time at least half the video was on screen while the tab was visible
                                  seconds_playing    part of that time the video was playing (muted or not)
                                  seconds_with_sound part of that playing time with sound on (added 22 Dec 2026, Fahd)
                                  furthest_second    furthest point reached in the video so far this page view
-                                 video_duration     length of the video in seconds (241)
+                                 video_duration     length of the video in seconds
                                  never_played       on screen 3s+ but the video never started (autoplay blocked, no tap)
 {%- enddoc -%}
 
 {% comment %} TBG custom code {% endcomment %}
-<style>
-  html:not([data-hp-video="video"]) .tbg-ab-hp-video { display: none !important; }
-</style>
-
-{% comment %} TBG custom code {% endcomment %}
 <script>
-  {%- if request.design_mode %}
-  // Theme editor: always show the video so it can be edited
-  document.documentElement.dataset.hpVideo = 'video';
-  {%- else %}
   (function () {
-    const FLAG = 'homepage-video';
+    const FLAG = 'homepage-video-v2';
+    const NEW = 'new-video';
     let qa = null;
-    let variant = null;
+    let arm = null;       // which video plays: 'control' | 'new-video'
+    let inTest = false;   // true only when PostHog assigned the arm
+    const waiting = [];
+
+    function decide(value, assigned) {
+      if (arm) return;
+      arm = value;
+      inTest = assigned;
+      while (waiting.length) waiting.shift()();
+    }
+    function whenDecided(fn) { if (arm) fn(); else waiting.push(fn); }
+
+    // Used by sections/tbg-homepage-video.liquid
+    let timer = null;
+    window.tbgHpVideo = {
+      // Calls back with the arm. Falls back to the current video if PostHog has not answered in 3s.
+      getArm(callback) {
+        whenDecided(() => callback(arm));
+        if (!arm && !timer) timer = setTimeout(() => decide('control', false), 3000);
+      },
+      // Visitor tapped play before PostHog answered: play the current video now (not counted).
+      decideNow() { decide('control', false); },
+    };
+
+    {%- if request.design_mode %}
+    decide('control', false);
+    {%- else %}
     try {
       const param = new URLSearchParams(location.search).get('hp_video');
       if (param === 'off') sessionStorage.removeItem('tbg_hp_video_qa');
       else if (param) sessionStorage.setItem('tbg_hp_video_qa', param);
       qa = sessionStorage.getItem('tbg_hp_video_qa');
     } catch (e) {}
-    const waiting = [];
     if (qa) {
-      variant = qa === 'video' ? 'video' : 'control';
-      if (variant === 'video') document.documentElement.dataset.hpVideo = 'video';
+      decide(qa === 'new' || qa === NEW ? NEW : 'control', true);
     } else (function waitForPosthog(tries) {
-      // Resolve the flag once (this call is the experiment exposure). PostHog may still be loading, so poll for it (~20s max).
+      // PostHog may still be loading, so poll for it (~20s max).
       const ph = window.posthog;
       if (ph && typeof ph.onFeatureFlags === 'function') {
         ph.onFeatureFlags(() => {
-          if (variant) return;
-          variant = window.posthog.getFeatureFlag(FLAG) === 'video' ? 'video' : 'control';
-          if (variant === 'video') document.documentElement.dataset.hpVideo = 'video';
-          while (waiting.length) waiting.shift()();
+          if (arm) return;
+          // send_event: false = only read the arm here. The exposure is sent when the video is on screen (below).
+          const value = window.posthog.getFeatureFlag(FLAG, { send_event: false });
+          if (value === NEW || value === 'control') decide(value, true);
+          else decide('control', false);
         });
         return;
       }
       if (tries < 400) setTimeout(() => waitForPosthog(tries + 1), 50);
     })(0);
+    {%- endif %}
 
+    let hasNewVideo = false;
     function send(name, props, options) {
+      {%- if request.design_mode %}
+      return;
+      {%- endif %}
       const go = () => {
-        const all = Object.assign({ hp_video_variant: variant }, props || {});
+        const all = Object.assign({ hp_video_variant: inTest && hasNewVideo ? arm : 'none' }, props || {});
         if (qa) { console.info('[hp-video QA] not sent:', name, all); return; }
         try { window.posthog.capture(name, all, options); } catch (e) {}
       };
-      if (variant) go(); else waiting.push(go);
+      whenDecided(go);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       if (!('IntersectionObserver' in window)) return;
 
-      // Both arms: did the visitor scroll as far as the video spot?
-      const spot = document.querySelector('[data-tbg-hp-video-spot]');
-      if (spot) {
-        const io = new IntersectionObserver((entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
-          io.disconnect();
-          send('Homepage Video Spot Reached');
-        });
-        io.observe(spot);
-      }
-
       const video = document.querySelector('[data-tbg-hp-video] video');
       if (!video) return;
+      hasNewVideo = video.hasAttribute('data-has-new-video');
+
+      // Both arms, same spot: half the video is on screen. This flag call is the experiment exposure.
+      const spot = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.intersectionRatio >= 0.5)) return;
+        spot.disconnect();
+        whenDecided(() => {
+          if (inTest && hasNewVideo && !qa) {
+            try { window.posthog.getFeatureFlag(FLAG); } catch (e) {}
+          }
+        });
+        send('Homepage Video Spot Reached');
+      }, { threshold: 0.5 });
+      spot.observe(video.closest('[data-tbg-hp-video]') || video);
+
       let played = false;
       let withSound = false;
       const done = new Set();
@@ -115,7 +147,6 @@
       });
 
       // Time on screen: counts while at least half the video is on screen and the tab is visible (same 50% rule as autoplay).
-      // Control never counts: the video is display:none there, so it never intersects.
       const box = video.closest('[data-tbg-hp-video]') || video;
       let inView = false;
       let wasOn = false;
@@ -174,5 +205,4 @@
       window.addEventListener('pagehide', flush);
     });
   })();
-  {%- endif %}
 </script>
