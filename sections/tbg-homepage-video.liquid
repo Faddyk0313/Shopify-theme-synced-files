@@ -17,8 +17,7 @@
   assign hpv_poster = section.settings.poster | default: hpv_video.preview_image
 
   if hpv_video != blank
-    # Shopify transcodes picked videos: HLS (adaptive) + mp4 renditions. Use the best mp4 up to 720p,
-    # else whatever mp4 there is (often only 1080p; needed by browsers that can't play HLS, e.g. Firefox).
+    # Shopify transcodes picked videos: HLS (adaptive) + mp4 renditions. Use the best mp4 up to 720p.
     assign hpv_best_h = 0
     for source in hpv_video.sources
       if source.format == 'm3u8'
@@ -26,8 +25,6 @@
       elsif source.format == 'mp4' and source.height <= 720 and source.height > hpv_best_h
         assign hpv_mp4 = source.url
         assign hpv_best_h = source.height
-      elsif source.format == 'mp4' and hpv_mp4 == ''
-        assign hpv_mp4 = source.url
       endif
     endfor
   endif
@@ -44,8 +41,6 @@
       elsif source.format == 'mp4' and source.height <= 720 and source.height > hpv_best_h
         assign hpv_mp4_b = source.url
         assign hpv_best_h = source.height
-      elsif source.format == 'mp4' and hpv_mp4_b == ''
-        assign hpv_mp4_b = source.url
       endif
     endfor
   endif
