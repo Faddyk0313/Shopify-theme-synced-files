@@ -90,10 +90,8 @@
   #shopify-section-{{ section.id }} .hpv__poster:hover .hpv__play { transform: scale(1.08); background: rgb(0 0 0 / .75); }
   /* Poster shows only until the video first plays. When paused later, the paused frame stays visible (no poster on top). */
   #shopify-section-{{ section.id }} .hpv__video.has-started .hpv__poster { opacity: 0; pointer-events: none; }
-  /* TBG custom code: top right, so it never covers the captions burned into the bottom of the video.
-     It sits over the logo in the video, which comes back once the sound is on. */
   #shopify-section-{{ section.id }} .hpv__sound {
-    position: absolute; z-index: 2; inset-inline-end: 8px; inset-block-start: 6px;
+    position: absolute; z-index: 2; inset-inline-end: 12px; inset-block-end: 12px;
     display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 999px;
     font: 600 14px/1 var(--font-body-family, sans-serif); color: #fff; background: rgb(0 0 0 / .65); backdrop-filter: blur(4px); cursor: pointer;
   }
@@ -106,7 +104,6 @@
     #shopify-section-{{ section.id }} .hpv__heading { font-size: min({{ section.settings.heading_size }}px, 4.4vw); }
     #shopify-section-{{ section.id }} .hpv__text { max-width: 580px; margin-top: var(--sp-6); }
     #shopify-section-{{ section.id }} .hpv__play { width: 96px; height: 96px; }
-    #shopify-section-{{ section.id }} .hpv__sound { inset-inline-end: 16px; inset-block-start: 18px; }
     #shopify-section-{{ section.id }} .hpv__play svg { width: 38px; height: 38px; }
   }
   @media screen and (min-width: 1500px) {
