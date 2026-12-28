@@ -16,9 +16,10 @@
       "blocks": {
         "announcement-1": {
           "type": "announcement",
+          "disabled": true,
           "settings": {
             "icon": "none",
-            "text": "🎁 Too late to ship? Give a Titan eGift card",
+            "text": "🏒 Got hockey money for Christmas? Shop in-stock sizes.",
             "link": "shopify://products/titan-battlegear-gift-card",
             "hide_icon_mobile": true,
             "text_mobile": "",
