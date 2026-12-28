@@ -31,7 +31,7 @@
           "type": "announcement",
           "settings": {
             "icon": "truck",
-            "text": "Free Shipping & Returns $100+",
+            "text": "Free Shipping & Returns $150+",
             "link": "shopify://policies/shipping-policy",
             "hide_icon_mobile": true,
             "text_mobile": "",
