@@ -1,4 +1,5 @@
 {% if page.handle == 'join-the-titan-movement' %}
+  {%- assign discount_code = section.settings.discount_code | default: 'YHH15' | strip -%}
   <style>
     /* Hide the original Klaviyo form */
     #shopify-section-{{ section.id }} .klaviyo-form-SaDUB8 {
@@ -247,9 +248,50 @@
       margin-bottom: 0.5rem;
     }
 
-    #shopify-section-{{ section.id }} .custom-form-success a {
-      color: #2563eb;
-      text-decoration: underline;
+    #shopify-section-{{ section.id }} .custom-form-success h2:focus {
+      outline: none;
+    }
+
+    #shopify-section-{{ section.id }} .tournament-code {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 1.25rem auto;
+      padding: 16px;
+      max-width: 360px;
+      border: 2px dashed #000;
+      border-radius: 4px;
+      background-color: #fff;
+    }
+
+    #shopify-section-{{ section.id }} .tournament-code__value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #000;
+      user-select: all;
+    }
+
+    #shopify-section-{{ section.id }} .tournament-code__copy {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid #000;
+      border-radius: 4px;
+      background-color: #fff;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #shopify-section-{{ section.id }} .custom-form-success .tournament-code__shop {
+      display: block;
+      max-width: 360px;
+      margin: 1.5rem auto 0;
+      color: #fff;
+      text-align: center;
+      text-decoration: none;
     }
 
     #shopify-section-{{ section.id }} .needsclick.go3132032548.kl-private-reset-css-Xuajs1 {
@@ -384,10 +426,14 @@
 
         <!-- Success Message -->
         <div class="custom-form-success" id="custom-form-success">
-          <h2>Thanks for connecting with us!</h2>
-          <p>Your exclusive 15% code is on its way to your inbox.</p>
-          <p>Until then, explore how Titan is redefining hockey safety</p>
-          <a href="/collections/all">Shop Now</a>
+          <h2 id="custom-form-success-title" tabindex="-1">You're in! Here's your 15% off</h2>
+          <div class="tournament-code">
+            <span class="tournament-code__value">{{ discount_code | escape }}</span>
+            <button type="button" class="tournament-code__copy" id="tournament-code-copy" aria-live="polite">Copy</button>
+          </div>
+          <p>It's added to your cart automatically when you shop on this device.</p>
+          <p>Buying later or on another device? Enter the code at checkout.</p>
+          <a class="custom-submit-btn tournament-code__shop" href="/discount/{{ discount_code | url_encode }}?redirect=%2Fcollections%2Fall">Shop Now</a>
         </div>
       </div>
     </div>
@@ -435,19 +481,15 @@
           const checkInterval = setInterval(function () {
             const klaviyoForm = document.querySelector('.klaviyo-form-SaDUB8 form');
             if (klaviyoForm) {
-              // Check if phone field exists before proceeding
-              const phoneInput = klaviyoForm.querySelector('[data-testid="phoneNumberInput"]');
-              if (phoneInput) {
-                clearInterval(checkInterval);
-                klaviyoFormLoaded = true;
+              clearInterval(checkInterval);
+              klaviyoFormLoaded = true;
 
-                // Move Klaviyo's phone field after form loads
-                setTimeout(function () {
-                  moveKlaviyoPhoneField();
-                }, 500);
+              // Move Klaviyo's phone field after form loads, if the form has one
+              setTimeout(function () {
+                moveKlaviyoPhoneField();
+              }, 500);
 
-                resolve(klaviyoForm);
-              }
+              resolve(klaviyoForm);
             }
           }, 100);
 
@@ -534,24 +576,33 @@
         }
       }
 
+      // Klaviyo swaps its form for this thank-you text once the signup is saved
+      function klaviyoShowsSuccess() {
+        const klaviyoContainer = document.querySelector('.klaviyo-form-SaDUB8');
+        return !!klaviyoContainer && klaviyoContainer.textContent.includes('Thanks for connecting with us!');
+      }
+
+      // Show the code on screen (Klaviyo's own thank-you stays hidden)
+      function showCode() {
+        document.getElementById('custom-form-loading').classList.remove('active');
+        document.getElementById('custom-form-success').classList.add('active');
+        document.getElementById('custom-form-success-title').focus();
+      }
+
       // Check if Klaviyo form was submitted successfully
       function checkKlaviyoSuccess() {
         return new Promise(function (resolve) {
           let attempts = 0;
-          const maxAttempts = 50; // Check for 5 seconds (50 * 100ms)
+          const maxAttempts = 200; // Check for up to 20 seconds (200 * 100ms), venue signal can be slow
 
           const checkInterval = setInterval(function () {
             attempts++;
 
             // Look for the success message in Klaviyo form
-            const klaviyoContainer = document.querySelector('.klaviyo-form-SaDUB8');
-            if (klaviyoContainer) {
-              const successParagraph = klaviyoContainer.querySelector('p');
-              if (successParagraph && successParagraph.textContent.includes('Thanks for connecting with us!')) {
-                clearInterval(checkInterval);
-                resolve(true);
-                return;
-              }
+            if (klaviyoShowsSuccess()) {
+              clearInterval(checkInterval);
+              resolve(true);
+              return;
             }
 
             // Timeout after max attempts
@@ -652,18 +703,23 @@
           return;
         }
 
-        // Apply the LPH 15% code (YHH15) to this visitor's cart and checkout
-        fetch('/discount/YHH15?redirect=%2Fcart.js', { credentials: 'same-origin' }).catch(function () {});
+        // Apply the tournament code to this visitor's cart and checkout
+        fetch('/discount/' + encodeURIComponent({{ discount_code | json }}) + '?redirect=%2Fcart.js', { credentials: 'same-origin' }).catch(function () {});
 
         const customForm = document.getElementById('custom-klaviyo-form');
         const loadingState = document.getElementById('custom-form-loading');
-        const successState = document.getElementById('custom-form-success');
 
         // Hide form, show loading
         customForm.style.display = 'none';
         loadingState.classList.add('active');
 
         try {
+          // A slow earlier attempt may have gone through after we stopped waiting
+          if (klaviyoShowsSuccess()) {
+            showCode();
+            return;
+          }
+
           // Wait for Klaviyo form if not loaded yet
           if (!klaviyoFormLoaded) {
             await waitForKlaviyoForm();
@@ -690,23 +746,11 @@
               // Wait and check for success
               const isSuccess = await checkKlaviyoSuccess();
 
-              // Hide loading
-              loadingState.classList.remove('active');
-
-              // Hide the entire custom form container
-              document.querySelector('.custom-klaviyo-form').style.display = 'none';
-
-              // Show the original Klaviyo form
-              const klaviyoFormContainer = document.querySelector('.klaviyo-form-SaDUB8');
-              if (klaviyoFormContainer) {
-                klaviyoFormContainer.style.position = 'relative';
-                klaviyoFormContainer.style.display = 'block';
-                klaviyoFormContainer.style.left = '0';
-                klaviyoFormContainer.style.width = 'auto';
-                klaviyoFormContainer.style.height = 'auto';
-                klaviyoFormContainer.style.opacity = '1';
-                klaviyoFormContainer.style.pointerEvents = 'auto';
+              if (!isSuccess) {
+                throw new Error('Klaviyo did not confirm the signup');
               }
+
+              showCode();
             }
           } else {
             throw new Error('Klaviyo form not found');
@@ -718,6 +762,16 @@
           loadingState.classList.remove('active');
           customForm.style.display = 'block';
           alert('There was an error submitting the form. Please try again.');
+        }
+      });
+
+      // Copy the code
+      document.getElementById('tournament-code-copy').addEventListener('click', async function () {
+        try {
+          await navigator.clipboard.writeText({{ discount_code | json }});
+          this.textContent = 'Copied';
+        } catch (error) {
+          this.textContent = 'Press and hold the code to copy';
         }
       });
 
@@ -740,6 +794,13 @@
 {
   "name": "Titan Movement",
   "settings": [
+    {
+      "type": "text",
+      "id": "discount_code",
+      "label": "Discount code",
+      "info": "Shown after signup and added to the cart. Must be an active Shopify discount code.",
+      "default": "YHH15"
+    },
     {
       "type": "header",
       "content": "t:sections.global.settings.header__section.content"
