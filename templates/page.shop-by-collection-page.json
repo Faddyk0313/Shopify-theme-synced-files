@@ -58,6 +58,7 @@
         "image_X6jYw4",
         "text_KcJdcL"
       ],
+      "disabled": true,
       "name": "picking ugly",
       "settings": {
         "transparent_header": false,
@@ -91,6 +92,7 @@
     },
     "featured_collection_WXjHCR": {
       "type": "featured-collection",
+      "disabled": true,
       "custom_css": [
         "@media (max-width: 768px) {.title-md {font-size: var(--title-sm); /* Adjust to your desired small size variable */ }}",
         ".product-card__bottom.flex.items-center.gap-2 {display: none !important;}"
@@ -1082,6 +1084,7 @@
       "type": "titan-movement-form",
       "name": "Titan Movement",
       "settings": {
+        "discount_code": "YHH15",
         "padding_top": 16,
         "padding_bottom": 48
       }
@@ -1091,6 +1094,8 @@
     "main-page",
     "image_with_text_overlay_kPUDTw",
     "featured_collection_WXjHCR",
+    "image_with_text_overlay_JAQfPj",
+    "featured_collection_JwXzf9",
     "image_with_text_overlay_HBQcJ9",
     "featured_collection_eaaFkk",
     "image_with_text_overlay_HRTNaV",
@@ -1099,8 +1104,6 @@
     "featured_collection_qxCd8T",
     "image_with_text_overlay_KzzDdD",
     "featured_collection_gYEKdL",
-    "image_with_text_overlay_JAQfPj",
-    "featured_collection_JwXzf9",
     "image_with_text_overlay_WrWWyF",
     "featured_collection_4KPGeP",
     "image_with_text_overlay_Jzcwdt",
